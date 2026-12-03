@@ -11,10 +11,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 639px) {
+      .timetable-cell { min-height: 40px; }
     }
     .ku-green { background-color: #036B3F; }
     .ku-green-hover:hover { background-color: #025230; }
@@ -26,7 +35,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-track { background: transparent; }
     @media print {
-      header, #btn-chat-fab, #ai-chat-panel, #login-overlay, #parser-modal, #transcript-modal, #schema-modal, #toast, .no-print { display: none !important; }
+      header, nav, #btn-chat-fab, #ai-chat-panel, #login-overlay, #parser-modal, #transcript-modal, #schema-modal, #toast, .no-print { display: none !important; }
       body { background: #ffffff !important; }
       main { padding: 0 !important; max-width: 100% !important; }
       .shadow-sm, .shadow-lg { box-shadow: none !important; }
@@ -36,8 +45,8 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header class="bg-white border-b border-slate-200 sm:sticky sm:top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl ku-green text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
           KU
@@ -47,15 +56,15 @@
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">KU-Compass AI</h1>
             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ku-soft ku-text">전 학과 확장형 · 1~4학년</span>
           </div>
-          <p id="header-subtitle" class="text-xs text-slate-500">KU자유전공학부 → 전기전자공학부 진입 &amp; 전 학년 학사·트랙·위인전 내비게이터</p>
+          <p id="header-subtitle" class="hidden sm:block text-xs text-slate-500">KU자유전공학부 → 전기전자공학부 진입 &amp; 전 학년 학사·트랙·위인전 내비게이터</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto">
         <!-- Department Switcher -->
-        <div class="flex items-center gap-1.5 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1">
+        <div class="flex items-center gap-1.5 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1.5 sm:py-1 flex-1 sm:flex-initial min-w-[180px]">
           <i data-lucide="building-2" class="w-3.5 h-3.5 ku-text shrink-0"></i>
-          <select id="dept-select" aria-label="학과 선택" class="bg-transparent text-xs font-extrabold ku-text focus:outline-none cursor-pointer pr-1"></select>
+          <select id="dept-select" aria-label="학과 선택" class="w-full bg-transparent text-xs font-extrabold ku-text focus:outline-none cursor-pointer pr-1 truncate"></select>
         </div>
 
         <!-- Add Custom Dept via AI Bulletin Parser -->
@@ -84,46 +93,49 @@
 
     <!-- Grade Preset Strip -->
     <div class="bg-slate-50 border-t border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-xs font-bold text-slate-500 mr-1">학년별 체험 프리셋:</span>
-          <button data-preset="1" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold transition border">1학년 · KU자유전공(진입 준비)</button>
-          <button data-preset="2" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold transition border">2학년 · 전공진입 완료</button>
-          <button data-preset="3" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold transition border">3학년 · 핵심 트랙 심화</button>
-          <button data-preset="4" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold transition border">4학년 · 졸업 파이널 점검</button>
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar w-full sm:w-auto">
+          <span class="text-[11px] sm:text-xs font-bold text-slate-500 mr-0.5 shrink-0">프리셋:</span>
+          <button data-preset="1" class="preset-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition border">1학년 · KU자유전공(진입 준비)</button>
+          <button data-preset="2" class="preset-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition border">2학년 · 전공진입 완료</button>
+          <button data-preset="3" class="preset-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition border">3학년 · 핵심 트랙 심화</button>
+          <button data-preset="4" class="preset-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition border">4학년 · 졸업 파이널 점검</button>
         </div>
-        <div id="preset-status-badge" class="text-xs font-medium text-slate-600"></div>
+        <div id="preset-status-badge" class="hidden md:block text-xs font-medium text-slate-600 shrink-0"></div>
       </div>
     </div>
 
-    <!-- Main Navigation Tabs -->
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-slate-100">
-      <button data-tab="graduation" class="tab-btn px-4 py-2.5 text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+  </header>
+
+  <!-- Sticky Main Navigation Tabs (compact on mobile!) -->
+  <div class="sticky top-0 sm:static z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs sm:shadow-none">
+    <nav class="max-w-7xl mx-auto px-2 sm:px-6 flex gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
+      <button data-tab="graduation" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="graduation-cap" class="w-4 h-4"></i>
         <span>졸업요건 &amp; WE人인증</span>
       </button>
-      <button data-tab="tracks" class="tab-btn px-4 py-2.5 text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+      <button data-tab="tracks" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="git-branch" class="w-4 h-4"></i>
         <span>전공트랙 로드맵</span>
       </button>
-      <button data-tab="timetable" class="tab-btn px-4 py-2.5 text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+      <button data-tab="timetable" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="calendar-clock" class="w-4 h-4"></i>
         <span>AI 시간표 빌더</span>
       </button>
-      <button data-tab="wein" class="tab-btn px-4 py-2.5 text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+      <button data-tab="wein" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="radar" class="w-4 h-4"></i>
         <span>위인전·공지·대외활동</span>
         <span id="wein-count-badge" class="ml-1 text-[11px] px-1.5 py-0.5 rounded-full ku-soft ku-text">10</span>
       </button>
-      <button data-tab="compare" class="tab-btn px-4 py-2.5 text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+      <button data-tab="compare" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="scale" class="w-4 h-4"></i>
         <span>전공 A vs B 비교</span>
       </button>
     </nav>
-  </header>
+  </div>
 
   <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 pb-20 sm:py-5 flex-1 space-y-4 sm:space-y-5">
 
     <!-- AI Contextual Coach Banner -->
     <section class="rounded-2xl bg-gradient-to-r from-[#036B3F] to-[#0a4f36] text-white p-4 sm:p-5 shadow-sm">
@@ -785,7 +797,7 @@
   </main>
 
   <!-- Student Login / Profile Onboarding Overlay -->
-  <div id="login-overlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="login-overlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
       <!-- Top Brand Banner -->
       <div class="bg-gradient-to-r from-[#036B3F] to-[#0a4f36] px-6 py-5 text-white relative">
@@ -923,12 +935,12 @@
   </div>
 
   <!-- Floating AI Academic & Career Chatbot -->
-  <button id="btn-chat-fab" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full ku-green ku-green-hover text-white shadow-xl flex items-center gap-2 text-xs font-extrabold transition hover:scale-105">
+  <button id="btn-chat-fab" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full ku-green ku-green-hover text-white shadow-xl flex items-center gap-1.5 sm:gap-2 text-xs font-extrabold transition hover:scale-105">
     <i data-lucide="sparkles" class="w-4 h-4"></i>
     <span>AI 학사 상담</span>
   </button>
 
-  <div id="ai-chat-panel" class="fixed bottom-20 right-5 z-40 hidden w-[92vw] max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden" style="height: 500px; max-height: 72vh;">
+  <div id="ai-chat-panel" class="fixed bottom-16 left-3 right-3 sm:left-auto sm:bottom-20 sm:right-5 z-40 hidden sm:w-full sm:max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden" style="height: 500px; max-height: 76vh;">
     <!-- Chat Header -->
     <div class="ku-green text-white px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
