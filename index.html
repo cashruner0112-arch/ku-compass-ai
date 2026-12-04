@@ -42,7 +42,7 @@
       .shadow-sm, .shadow-lg { box-shadow: none !important; }
     }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
 </head>
 <body class="min-h-screen bg-[#FCFCFD] text-slate-900">
 
@@ -1003,6 +1003,7 @@
               <span class="text-[10px] text-slate-500">초록: 시간표 반영 · 파랑: 기이수 · 주황: 미이수</span>
             </div>
             <div id="tt-ge-status-strip" class="flex flex-wrap gap-1.5"></div>
+            <div id="tt-selected-pills" class="mt-2 flex flex-wrap items-center gap-1.5"></div>
           </div>
           <table class="w-full min-w-[520px] border-collapse text-xs text-center table-fixed">
             <thead>
@@ -1364,6 +1365,38 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Section Picker Modal (분반 선택·교체 모달) -->
+  <div id="section-picker-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="sp-sem-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ku-soft ku-text">2026-1학기</span>
+            <span id="sp-code-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
+            <span id="sp-meta-badge" class="text-[10px] font-semibold text-slate-500"></span>
+          </div>
+          <h3 id="sp-title" class="text-sm font-extrabold text-slate-900 mt-1 truncate">분반 선택 · 교체</h3>
+          <p id="sp-subtitle" class="text-xs text-slate-500 mt-0.5">해당 학기에 개설된 전체 분반(교수명·강의시간·강의실) 중 실제 수강 분반을 1클릭으로 교체하세요.</p>
+        </div>
+        <button id="btn-close-section-picker" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 shrink-0" aria-label="닫기">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-3 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center gap-2">
+        <input id="sp-search-input" type="text" placeholder="교수명, 과목번호(예: 0002), 요일(예: 월) 검색..." class="flex-1 min-w-[180px] text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#036B3F]" />
+        <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-slate-100">
+          <input id="sp-only-free" type="checkbox" class="rounded accent-[#036B3F]" />
+          <span>충돌 없는 분반만</span>
+        </label>
+      </div>
+      <div id="sp-section-list" class="p-4 overflow-y-auto space-y-2 flex-1 min-h-[180px]"></div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="btn-sp-remove-course" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">시간표에서 이 과목 제거</button>
+        <button id="btn-sp-done" class="px-4 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -3535,6 +3568,105 @@
       return `${yr}Y_${sem || '2026-2'}`;
     }
 
+    function findTimetableCourseByCode(code) {
+      if (!code) return null;
+      if (Array.isArray(activeLiveCourses) && activeLiveCourses.length) {
+        const hit = activeLiveCourses.find(c => c.code === code);
+        if (hit) return hit;
+      }
+      const cachedCur = liveSemesterCache[activeLiveSemester];
+      if (Array.isArray(cachedCur) && cachedCur.length) {
+        const hit = cachedCur.find(c => c.code === code);
+        if (hit) return hit;
+      }
+      if (typeof getAllCourses === 'function') {
+        const hit = getAllCourses().find(c => c.code === code);
+        if (hit) return hit;
+      }
+      for (const semKey of Object.keys(liveSemesterCache)) {
+        const arr = liveSemesterCache[semKey];
+        if (Array.isArray(arr)) {
+          const hit = arr.find(c => c.code === code);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    }
+
+    function getSelectedTimetableCourses() {
+      const result = [];
+      const seen = new Set();
+      for (const code of state.timetable) {
+        if (seen.has(code)) continue;
+        const c = findTimetableCourseByCode(code);
+        if (c) {
+          seen.add(code);
+          result.push(c);
+        }
+      }
+      return result;
+    }
+
+    const TIMETABLE_REMOTE_BASE = 'https://cashruner0112-arch.github.io/ku-compass-ai/data';
+
+    async function fetchSemesterTimetablePool(sem) {
+      const targetSem = sem || activeLiveSemester || '2026-2';
+      if (Array.isArray(liveSemesterCache[targetSem]) && liveSemesterCache[targetSem].length) {
+        return liveSemesterCache[targetSem];
+      }
+      const urls = [
+        `./data/timetable_${targetSem}.json`,
+        `${TIMETABLE_REMOTE_BASE}/timetable_${targetSem}.json`
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { cache: 'force-cache' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const expanded = (data.courses || []).map(expandCompactCourse);
+          if (expanded.length) {
+            liveSemesterCache[targetSem] = expanded;
+            return expanded;
+          }
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    function getAllSectionsForCourse(course) {
+      if (!course) return [];
+      const pool = (Array.isArray(activeLiveCourses) && activeLiveCourses.length)
+        ? activeLiveCourses
+        : (liveSemesterCache[activeLiveSemester] || []);
+      if (!pool.length) return [course];
+      const baseCode = String(course.code || '').split('-')[0].trim().toUpperCase();
+      const normName = s => String(s || '').split('(')[0].replace(/[\s·・_-]+/g, '').toLowerCase();
+      const targetName = normName(course.name);
+      const isOfficialCode = /^[A-Z]{3,5}\d{4,6}$/.test(baseCode);
+      const seen = new Set();
+      const matches = [];
+      pool.forEach(sec => {
+        const secBase = String(sec.code || '').split('-')[0].trim().toUpperCase();
+        const codeMatch = isOfficialCode && secBase === baseCode;
+        const nameMatch = !codeMatch && targetName.length >= 2 && normName(sec.name) === targetName;
+        if ((codeMatch || nameMatch) && !seen.has(sec.code)) {
+          seen.add(sec.code);
+          matches.push(sec);
+        }
+      });
+      if (!matches.length && targetName.length >= 3) {
+        pool.forEach(sec => {
+          const sn = normName(sec.name);
+          if ((sn.includes(targetName) || targetName.includes(sn)) && !seen.has(sec.code)) {
+            seen.add(sec.code);
+            matches.push(sec);
+          }
+        });
+      }
+      if (!matches.some(m => m.code === course.code)) matches.unshift(course);
+      return matches;
+    }
+
     function syncCurrentTimetableToMap(sem = activeLiveSemester, yr = state.year) {
       if (!state.timetablesBySem || typeof state.timetablesBySem !== 'object') state.timetablesBySem = {};
       if (!state.ttReasonBySem || typeof state.ttReasonBySem !== 'object') state.ttReasonBySem = {};
@@ -3543,13 +3675,10 @@
       const codes = [...state.timetable];
       state.timetablesBySem[key] = codes;
       state.ttReasonBySem[key] = state.lastAiReason || '';
-      const all = (typeof getAllCourses === 'function') ? getAllCourses() : [];
-      if (all.length) {
-        const byCode = new Map(all.map(c => [c.code, c.credits]));
-        codes.forEach(code => {
-          if (byCode.has(code)) state.ttCreditLookup[code] = byCode.get(code);
-        });
-      }
+      codes.forEach(code => {
+        const c = findTimetableCourseByCode(code);
+        if (c && c.credits != null) state.ttCreditLookup[code] = c.credits;
+      });
     }
 
     function loadTimetableFromMap(sem = activeLiveSemester, yr = state.year) {
@@ -3563,9 +3692,8 @@
 
     function getSavedTermStats(sem, yr = state.year) {
       if (sem === activeLiveSemester && yr === state.year) {
-        const all = getAllCourses();
-        const sel = all.filter(c => state.timetable.has(c.code));
-        return { count: sel.length, credits: sel.reduce((a, c) => a + c.credits, 0) };
+        const sel = getSelectedTimetableCourses();
+        return { count: sel.length, credits: sel.reduce((a, c) => a + (Number(c.credits) || 0), 0) };
       }
       const key = getTimetableSlotKey(sem, yr);
       const codes = (state.timetablesBySem && Array.isArray(state.timetablesBySem[key])) ? state.timetablesBySem[key] : [];
@@ -3627,14 +3755,8 @@
       const badge = document.getElementById('tt-live-badge');
       const desc = document.getElementById('tt-live-desc');
       try {
-        let expanded = liveSemesterCache[targetSem];
-        if (!expanded) {
-          const res = await fetch(`./data/timetable_${targetSem}.json`, { cache: 'force-cache' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          expanded = (data.courses || []).map(expandCompactCourse);
-          liveSemesterCache[targetSem] = expanded;
-        }
+        const expanded = await fetchSemesterTimetablePool(targetSem);
+        if (!expanded.length) throw new Error('Timetable JSON unavailable');
         activeLiveCourses = expanded;
         if (badge) {
           badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
@@ -4228,11 +4350,11 @@
     }
 
     function checkSlotConflict(candidateCourse, currentSet) {
-      const dept = getDept();
+      if (!candidateCourse || !Array.isArray(candidateCourse.slots)) return null;
       for (const code of currentSet) {
         if (code === candidateCourse.code) continue;
-        const existing = getAllCourses().find(c => c.code === code);
-        if (!existing) continue;
+        const existing = findTimetableCourseByCode(code);
+        if (!existing || !Array.isArray(existing.slots)) continue;
         for (const s1 of candidateCourse.slots) {
           for (const s2 of existing.slots) {
             if (s1.day === s2.day && s1.periods.some(p => s2.periods.includes(p))) return existing;
@@ -5195,7 +5317,7 @@
       }
 
       const allCourses = getAllCourses();
-      const selectedCourses = allCourses.filter(c => state.timetable.has(c.code));
+      const selectedCourses = getSelectedTimetableCourses();
       const ttCredits = selectedCourses.reduce((acc, c) => acc + c.credits, 0);
       document.getElementById('tt-total-credits').textContent = `${ttCredits}학점 (${selectedCourses.length}과목)`;
 
@@ -5305,16 +5427,22 @@
             }
             const endP = p + span - 1;
             const timeLabel = formatPeriodRange(p, endP);
+            const secSuffix = String(c.code || '').includes('-') ? String(c.code).split('-')[1] : '';
+            const profShort = c.professor ? c.professor.split(/[,/]/)[0].trim() : '';
+            const blockMeta = [profShort, c.room].filter(Boolean).join(' · ') || `${p}~${endP}교시`;
             return `
               <td rowspan="${span}" class="border border-slate-200 p-0.5 align-top" style="height:${span * 28}px">
-                <div class="rounded-lg border px-1.5 py-1 text-left ${colorMap[c.code]} h-full flex flex-col justify-between overflow-hidden">
+                <div data-tt-course="${c.code}" title="클릭하여 다른 분반(교수명·강의시간) 선택 및 교체" class="rounded-lg border px-1.5 py-1 text-left ${colorMap[c.code]} h-full flex flex-col justify-between overflow-hidden cursor-pointer hover:ring-2 hover:ring-[#036B3F]/60 hover:brightness-95 transition">
                   <div>
-                    ${c.geBadge ? `<div class="inline-block text-[9px] font-extrabold px-1 rounded bg-white/80 text-slate-800 mb-0.5 truncate max-w-full">${c.geBadge}</div>` : `<div class="text-[9px] font-bold opacity-75 leading-tight">${c.category}</div>`}
+                    <div class="flex items-center justify-between gap-1">
+                      ${c.geBadge ? `<div class="inline-block text-[9px] font-extrabold px-1 rounded bg-white/80 text-slate-800 mb-0.5 truncate max-w-[75%]">${c.geBadge}</div>` : `<div class="text-[9px] font-bold opacity-75 leading-tight truncate">${c.category}</div>`}
+                      ${secSuffix ? `<span class="text-[8px] font-extrabold px-1 rounded bg-white/65 text-slate-700 shrink-0">${secSuffix}</span>` : ''}
+                    </div>
                     <div class="font-bold text-[11px] leading-tight ${span >= 4 ? 'line-clamp-3' : 'line-clamp-2'}">${c.name}</div>
                   </div>
                   <div class="text-[9px] opacity-80 mt-0.5 flex items-center justify-between gap-1">
                     <span class="font-semibold shrink-0">${timeLabel}</span>
-                    ${span >= 3 ? `<span class="truncate opacity-75">${c.room ? c.room : `${p}~${endP}교시`}</span>` : ''}
+                    ${span >= 3 ? `<span class="truncate opacity-75">${blockMeta}</span>` : ''}
                   </div>
                 </div>
               </td>
@@ -5323,6 +5451,21 @@
         </tr>
       `;
       }).join('');
+
+      const pillsEl = document.getElementById('tt-selected-pills');
+      if (pillsEl) {
+        if (selectedCourses.length) {
+          pillsEl.innerHTML = `<span class="text-[10px] font-bold text-slate-400 mr-0.5">분반 교체:</span>` + selectedCourses.map(c => {
+            const secNum = String(c.code || '').includes('-') ? String(c.code).split('-')[1] : '';
+            const prof = c.professor ? c.professor.split(/[,/]/)[0].trim() : '';
+            const meta = [secNum, prof].filter(Boolean).join('·');
+            const noSlotTag = (!c.slots || !c.slots.length) ? ' (시간없음/온라인)' : '';
+            return `<button type="button" data-tt-course="${c.code}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:border-[#036B3F] hover:bg-emerald-50/60 text-[10px] font-bold text-slate-700 transition"><span>${c.name}${noSlotTag}</span>${meta ? `<span class="text-slate-400 font-semibold">${meta}</span>` : ''}<span class="text-[#036B3F]">▾</span></button>`;
+          }).join('');
+        } else {
+          pillsEl.innerHTML = '';
+        }
+      }
 
       document.querySelectorAll('.tt-cand-filter').forEach(btn => {
         const active = btn.dataset.ttcat === state.ttCandFilter;
@@ -5362,9 +5505,12 @@
               <div class="text-[10px] text-slate-500">${slotText}</div>
               ${conflict ? `<div class="text-[10px] font-semibold text-rose-600 mt-0.5">충돌: ${conflict.name}</div>` : ''}
             </div>
-            <button data-toggle-tt="${c.code}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${inTT ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : (conflict ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'ku-soft ku-text hover:bg-emerald-100')}" ${conflict && !inTT ? 'disabled' : ''}>
-              ${inTT ? '제거' : '추가'}
-            </button>
+            <div class="shrink-0 flex items-center gap-1">
+              ${inTT ? `<button type="button" data-open-sections="${c.code}" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-[#036B3F] transition">분반</button>` : ''}
+              <button data-toggle-tt="${c.code}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${inTT ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : (conflict ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'ku-soft ku-text hover:bg-emerald-100')}" ${conflict && !inTT ? 'disabled' : ''}>
+                ${inTT ? '제거' : '추가'}
+              </button>
+            </div>
           </div>
         `;
       }).join('');
@@ -5942,6 +6088,8 @@
 
       const extracted = [];
       let currentSection = '';
+      let lastSemKey = '';
+      let lastGradeYear = null;
 
       // Support both multi-line PDF extraction AND single-line Chrome copy-paste
       // First split any inline multi-course lines around YY/T G tokens
@@ -5980,6 +6128,12 @@
         const compactSec = line.replace(/\s+/g, '');
         if (SECTION_SET.has(compactSec)) {
           currentSection = compactSec;
+          continue;
+        }
+        const tm = line.match(/^(\d{2})\/([12])\s+(\d)$/);
+        if (tm) {
+          lastSemKey = `20${tm[1]}-${tm[2]}`;
+          lastGradeYear = Number(tm[3]) || null;
           continue;
         }
         const cm = line.match(CODE_RE);
@@ -6028,6 +6182,8 @@
           code,
           areaTag,
           sectionCat: currentSection,
+          semKey: lastSemKey,
+          gradeYear: lastGradeYear,
           name: cleanName,
           credits,
           grade,
@@ -6035,6 +6191,103 @@
         });
       }
       return extracted;
+    }
+
+    async function populatePastTimetablesFromPdf(pdfCourses) {
+      if (!Array.isArray(pdfCourses) || !pdfCourses.length) return [];
+      const groups = new Map();
+      pdfCourses.forEach(item => {
+        if (!item.semKey || !/^202[2-6]-[12]$/.test(item.semKey)) return;
+        const yr = item.gradeYear || state.year || 1;
+        const gKey = `${yr}|${item.semKey}`;
+        if (!groups.has(gKey)) groups.set(gKey, { yr, semKey: item.semKey, items: [] });
+        groups.get(gKey).items.push(item);
+      });
+      if (!groups.size) return [];
+
+      if (!state.timetablesBySem) state.timetablesBySem = {};
+      if (!state.ttReasonBySem) state.ttReasonBySem = {};
+      if (!state.ttCreditLookup) state.ttCreditLookup = {};
+
+      const norm = s => String(s || '').split('(')[0].replace(/\s+/g, '').toLowerCase();
+      const summaries = [];
+
+      for (const { yr, semKey, items } of groups.values()) {
+        const pool = await fetchSemesterTimetablePool(semKey);
+        const searchPool = (pool && pool.length) ? pool : getAllCourses();
+        const usedSlots = new Set();
+        const picked = [];
+
+        const hasConflict = (c) => {
+          if (!c || !Array.isArray(c.slots)) return false;
+          for (const s of c.slots) {
+            if (Array.isArray(s.periods)) {
+              for (const p of s.periods) {
+                if (usedSlots.has(`${s.day}-${p}`)) return true;
+              }
+            } else if (s.period != null) {
+              if (usedSlots.has(`${s.day}-${s.period}`)) return true;
+            }
+          }
+          return false;
+        };
+        const reserve = (c) => {
+          if (!c || !Array.isArray(c.slots)) return;
+          for (const s of c.slots) {
+            if (Array.isArray(s.periods)) {
+              s.periods.forEach(p => usedSlots.add(`${s.day}-${p}`));
+            } else if (s.period != null) {
+              usedSlots.add(`${s.day}-${s.period}`);
+            }
+          }
+        };
+
+        items.forEach(item => {
+          const codeU = item.code.toUpperCase();
+          const nameN = norm(item.name);
+          let cands = searchPool.filter(c => String(c.code || '').toUpperCase().startsWith(codeU));
+          if (!cands.length && nameN.length >= 2) {
+            cands = searchPool.filter(c => norm(c.name) === nameN);
+          }
+          if (!cands.length && nameN.length >= 3) {
+            cands = searchPool.filter(c => {
+              const cn = norm(c.name);
+              return cn.includes(nameN) || nameN.includes(cn);
+            });
+          }
+          if (!cands.length) {
+            // Fallback to customCourse registered from PDF
+            const custom = (state.customCourses || []).find(cc => cc.code === item.code);
+            if (custom) cands = [custom];
+          }
+          if (!cands.length) return;
+          const chosen = cands.find(c => !hasConflict(c)) || cands[0];
+          if (chosen && !picked.some(p => p.code === chosen.code)) {
+            picked.push(chosen);
+            reserve(chosen);
+          }
+        });
+
+        if (picked.length) {
+          const slotKey = getTimetableSlotKey(semKey, yr);
+          state.timetablesBySem[slotKey] = picked.map(c => c.code);
+          picked.forEach(c => { state.ttCreditLookup[c.code] = c.credits; });
+          const cr = picked.reduce((a, c) => a + (Number(c.credits) || 0), 0);
+          state.ttReasonBySem[slotKey] = `<strong>[취득학점확인원 PDF 자동 연동]</strong> ${semKey}학기 수강 과목 <strong>${picked.length}과목(${cr}학점)</strong>을 시간표에 자동 배치했습니다. <span class="text-slate-500">과목 블록을 클릭하면 해당 학기에 개설된 전체 분반(교수님·강의시간)이 떠서 1클릭으로 본인 분반으로 교체할 수 있습니다.</span>`;
+          if (semKey === activeLiveSemester && yr === state.year) {
+            if (pool && pool.length) activeLiveCourses = pool;
+            state.timetable = new Set(picked.map(c => c.code));
+            state.lastAiReason = state.ttReasonBySem[slotKey];
+          }
+          summaries.push(`${semKey}학기(${picked.length}과목)`);
+        }
+      }
+
+      if (summaries.length) {
+        saveStateToStorage();
+        renderAll();
+      }
+      return summaries;
     }
 
     function applyTranscriptText(rawText, includeInProgress = null) {
@@ -6096,7 +6349,7 @@
           if (isEngCourse) engMatched++;
         });
         if (engMatched >= getPrimaryRules().englishCourses) state.gates.english = true;
-        return { matched, newlyAdded };
+        return { matched, newlyAdded, pdfCourses };
       }
 
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -7366,13 +7619,206 @@ ${buildSmartFallbackReply(q)}`
         if (state.timetable.has(code)) {
           state.timetable.delete(code);
         } else {
-          const course = getAllCourses().find(c => c.code === code);
+          const course = findTimetableCourseByCode(code);
           const conflict = checkSlotConflict(course, state.timetable);
           if (conflict) { showToast(`시간 충돌: ${conflict.name}`); return; }
           state.timetable.add(code);
         }
         renderAll();
       });
+
+      // Section Picker Modal (분반 선택 · 1클릭 교체)
+      let spState = { currentCode: null, sections: [] };
+      const spModal = document.getElementById('section-picker-modal');
+      const spSearch = document.getElementById('sp-search-input');
+      const spOnlyFree = document.getElementById('sp-only-free');
+      const spList = document.getElementById('sp-section-list');
+
+      function renderSectionPickerList() {
+        if (!spList || !spState.currentCode) return;
+        const q = (spSearch?.value || '').trim().toLowerCase().replace(/\s+/g, '');
+        const onlyFree = Boolean(spOnlyFree?.checked);
+        const otherSet = new Set([...state.timetable].filter(c => c !== spState.currentCode));
+
+        const rows = spState.sections.map(sec => {
+          const isCurrent = sec.code === spState.currentCode;
+          const conflict = isCurrent ? null : checkSlotConflict(sec, otherSet);
+          return { sec, isCurrent, conflict };
+        }).filter(({ sec, isCurrent, conflict }) => {
+          if (onlyFree && !isCurrent && conflict) return false;
+          if (!q) return true;
+          const hay = [
+            sec.code,
+            sec.name,
+            sec.professor || '',
+            sec.room || '',
+            formatSlotsCompact(sec.slots)
+          ].join(' ').toLowerCase().replace(/\s+/g, '');
+          return hay.includes(q);
+        });
+
+        rows.sort((a, b) => {
+          if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
+          const aConf = a.conflict ? 1 : 0;
+          const bConf = b.conflict ? 1 : 0;
+          if (aConf !== bConf) return aConf - bConf;
+          return String(a.sec.code).localeCompare(String(b.sec.code));
+        });
+
+        if (!rows.length) {
+          spList.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">조건에 맞는 분반이 없습니다.</div>`;
+          return;
+        }
+
+        spList.innerHTML = rows.map(({ sec, isCurrent, conflict }) => {
+          const slotStr = formatSlotsCompact(sec.slots) || '시간 정보 없음';
+          const parts = String(sec.code || '').split('-');
+          const secNum = parts.length > 1 ? parts[1] : sec.code;
+          const profLabel = sec.professor || '교수 미정';
+          const roomLabel = sec.room || '강의실 미정';
+          return `
+            <div class="p-3 rounded-xl border ${isCurrent ? 'border-[#036B3F] bg-emerald-50/50' : (conflict ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-white hover:border-emerald-300')} flex items-center justify-between gap-3 transition">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${isCurrent ? 'ku-green text-white' : 'bg-slate-100 text-slate-700'}">과목번호 ${secNum}</span>
+                  <span class="text-xs font-bold text-slate-900">${profLabel}</span>
+                  ${sec.isEng ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">영어강의</span>' : ''}
+                  ${isCurrent ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">현재 분반</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-600 mt-1 flex items-center gap-2 flex-wrap">
+                  <span class="font-semibold text-slate-800">${slotStr}</span>
+                  <span class="text-slate-300">|</span>
+                  <span class="truncate">${roomLabel}</span>
+                </div>
+                ${conflict ? `<div class="text-[10px] font-semibold text-rose-600 mt-1">시간 충돌: ${conflict.name} (${formatSlotsCompact(conflict.slots)})</div>` : ''}
+              </div>
+              <div class="shrink-0">
+                ${isCurrent
+                  ? `<span class="inline-block px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">선택됨</span>`
+                  : `<button data-pick-section="${sec.code}" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition ${conflict ? 'bg-amber-100 text-amber-900 hover:bg-amber-200' : 'ku-green text-white hover:opacity-95'}">${conflict ? '교체 (충돌조정)' : '이 분반 선택'}</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function openSectionPickerModal(courseCode) {
+        if (!spModal) return;
+        const targetSem = activeLiveSemester || '2026-2';
+        if (!activeLiveCourses.length && /^202[2-6]-[12]$/.test(targetSem)) {
+          const loaded = await fetchSemesterTimetablePool(targetSem);
+          if (loaded.length) activeLiveCourses = loaded;
+        }
+        const course = findTimetableCourseByCode(courseCode);
+        if (!course) {
+          showToast('선택한 과목 정보를 찾지 못했습니다.');
+          return;
+        }
+        const sections = getAllSectionsForCourse(course);
+        spState = { currentCode: courseCode, sections };
+
+        const baseCode = String(course.code || '').split('-')[0];
+        document.getElementById('sp-sem-badge').textContent = `${targetSem}학기`;
+        document.getElementById('sp-code-badge').textContent = baseCode;
+        document.getElementById('sp-meta-badge').textContent = `${course.category} · ${course.credits}학점 · 총 ${sections.length}개 분반`;
+        document.getElementById('sp-title').textContent = course.name;
+        if (!activeLiveCourses.length) {
+          document.getElementById('sp-subtitle').textContent = `${targetSem}학기 전체 분반 JSON을 불러오지 못했습니다. 배포 사이트(GitHub Pages)의 data 폴더를 확인해 주세요.`;
+        } else {
+          document.getElementById('sp-subtitle').textContent = sections.length > 1
+            ? `해당 학기에 개설된 ${sections.length}개 분반 중 실제 수강한 교수님·시간 분반을 1클릭으로 교체하세요.`
+            : `해당 학기에 단일 분반으로 개설된 과목입니다.`;
+        }
+
+        if (spSearch) spSearch.value = '';
+        if (spOnlyFree) spOnlyFree.checked = false;
+        renderSectionPickerList();
+        spModal.classList.remove('hidden');
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      }
+
+      function replaceTimetableSection(oldCode, newCode) {
+        if (!oldCode || !newCode || oldCode === newCode) return;
+        const newCourse = findTimetableCourseByCode(newCode);
+        if (!newCourse) return;
+        state.timetable.delete(oldCode);
+
+        // Handle any conflicting courses by trying to auto-shift them to a non-conflicting section first
+        const shifted = [];
+        const removed = [];
+        let guard = 0;
+        while (guard++ < 10) {
+          const conflict = checkSlotConflict(newCourse, state.timetable);
+          if (!conflict) break;
+          state.timetable.delete(conflict.code);
+          const tempSet = new Set([...state.timetable, newCode]);
+          const altSections = getAllSectionsForCourse(conflict).filter(s => s.code !== conflict.code);
+          const freeAlt = altSections.find(s => !checkSlotConflict(s, tempSet));
+          if (freeAlt) {
+            state.timetable.add(freeAlt.code);
+            shifted.push(conflict.name);
+          } else {
+            removed.push(conflict.name);
+          }
+        }
+
+        state.timetable.add(newCode);
+        syncCurrentTimetableToMap(activeLiveSemester, state.year);
+        saveStateToStorage();
+        renderAll();
+        if (spModal) spModal.classList.add('hidden');
+
+        const secNum = String(newCode).includes('-') ? String(newCode).split('-')[1] : newCode;
+        const profNote = newCourse.professor ? ` (${newCourse.professor})` : '';
+        if (shifted.length) {
+          showToast(`${newCourse.name} ${secNum}분반${profNote}으로 교체! 충돌한 ${shifted.join(', ')}은(는) 다른 분반으로 자동 이동했습니다.`);
+        } else if (removed.length) {
+          showToast(`${newCourse.name} ${secNum}분반${profNote}으로 교체! 시간이 겹친 ${removed.join(', ')}은(는) 제외되었습니다.`);
+        } else {
+          showToast(`${newCourse.name}을(를) ${secNum}분반${profNote}으로 교체했습니다.`);
+        }
+      }
+
+      document.getElementById('timetable-body')?.addEventListener('click', e => {
+        const block = e.target.closest('[data-tt-course]');
+        if (!block) return;
+        openSectionPickerModal(block.dataset.ttCourse);
+      });
+
+      document.getElementById('tt-selected-pills')?.addEventListener('click', e => {
+        const pill = e.target.closest('[data-tt-course]');
+        if (!pill) return;
+        openSectionPickerModal(pill.dataset.ttCourse);
+      });
+
+      document.getElementById('timetable-candidate-list')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-open-sections]');
+        if (!btn) return;
+        openSectionPickerModal(btn.dataset.openSections);
+      });
+
+      spSearch?.addEventListener('input', renderSectionPickerList);
+      spOnlyFree?.addEventListener('change', renderSectionPickerList);
+      spList?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-pick-section]');
+        if (!btn) return;
+        replaceTimetableSection(spState.currentCode, btn.dataset.pickSection);
+      });
+      document.getElementById('btn-sp-remove-course')?.addEventListener('click', () => {
+        if (!spState.currentCode) return;
+        const c = findTimetableCourseByCode(spState.currentCode);
+        state.timetable.delete(spState.currentCode);
+        syncCurrentTimetableToMap(activeLiveSemester, state.year);
+        saveStateToStorage();
+        renderAll();
+        spModal?.classList.add('hidden');
+        showToast(`${c ? c.name : spState.currentCode}을(를) 시간표에서 제거했습니다.`);
+      });
+      const closeSpModal = () => spModal?.classList.add('hidden');
+      document.getElementById('btn-close-section-picker')?.addEventListener('click', closeSpModal);
+      document.getElementById('btn-sp-done')?.addEventListener('click', closeSpModal);
+      spModal?.addEventListener('click', e => { if (e.target === spModal) closeSpModal(); });
 
       document.getElementById('wein-filters').addEventListener('click', e => {
         const btn = e.target.closest('.wein-filter-btn');
@@ -7721,21 +8167,21 @@ ${buildSmartFallbackReply(q)}`
           if (!window._kuPdfWorkerReady) {
             try {
               const workerBlob = new Blob(
-                ["importScripts('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');"],
+                ["importScripts('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js');"],
                 { type: 'application/javascript' }
               );
               window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(workerBlob);
             } catch (_) {
-              window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
             }
             window._kuPdfWorkerReady = true;
           }
           const buf = await file.arrayBuffer();
           const pdf = await window.pdfjsLib.getDocument({
             data: new Uint8Array(buf),
-            cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+            cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
             cMapPacked: true,
-            standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/'
+            standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'
           }).promise;
           const allLines = [];
           for (let p = 1; p <= pdf.numPages; p++) {
@@ -7751,7 +8197,7 @@ ${buildSmartFallbackReply(q)}`
           if (statusEl) statusEl.textContent = `"${file.name}" 텍스트 추출 완료! 자동 인식을 실행합니다.`;
           document.getElementById('btn-parse-transcript')?.click();
         } catch (err) {
-          if (statusEl) statusEl.textContent = 'PDF 자동 추출에 실패했습니다. PDF를 열어 Ctrl+A → Ctrl+C로 복사해 아래 칸에 붙여넣어 주세요.';
+          if (statusEl) statusEl.textContent = `PDF 자동 추출 오류(${err?.message || err}). PDF를 열어 Ctrl+A → Ctrl+C로 복사해 아래 칸에 붙여넣어 주세요.`;
           showToast('PDF 추출 중 오류가 발생했습니다. 텍스트 붙여넣기를 이용해 주세요.');
         }
       }
@@ -7780,15 +8226,22 @@ ${buildSmartFallbackReply(q)}`
         });
       }
 
-      document.getElementById('btn-parse-transcript').addEventListener('click', () => {
+      document.getElementById('btn-parse-transcript').addEventListener('click', async () => {
         if (!transInput.value.trim()) { showToast('취득학점확인원 텍스트를 입력하거나 샘플을 불러오세요.'); return; }
-        const { matched, newlyAdded } = applyTranscriptText(transInput.value);
+        const { matched, newlyAdded, pdfCourses } = applyTranscriptText(transInput.value);
         if (matched.length) {
           const extraNote = newlyAdded.length ? ` <span class="text-[#036B3F] font-bold">(목록 외 ${newlyAdded.length}개 과목 자동 신규 등록!)</span>` : '';
-          transResult.innerHTML = `<strong>총 ${matched.length}개 과목 100% 자동 인식 완료!</strong>${extraNote}<br/><div class="mt-1 leading-relaxed">${matched.join(' · ')}</div>`;
+          let ttNote = '';
+          if (pdfCourses && pdfCourses.length) {
+            const ttSummaries = await populatePastTimetablesFromPdf(pdfCourses);
+            if (ttSummaries.length) {
+              ttNote = `<div class="mt-1.5 pt-1.5 border-t border-emerald-200/80 text-[#036B3F] font-bold">과거 시간표 자동 채우기 완료: ${ttSummaries.join(', ')} (AI 시간표 빌더 탭에서 학기 전환 시 바로 확인)</div>`;
+            }
+          }
+          transResult.innerHTML = `<strong>총 ${matched.length}개 과목 100% 자동 인식 완료!</strong>${extraNote}<br/><div class="mt-1 leading-relaxed">${matched.join(' · ')}</div>${ttNote}`;
           transResult.classList.remove('hidden');
           renderAll();
-          showToast(`취득학점확인원에서 총 ${matched.length}개 과목을 자동 반영했습니다!`);
+          showToast(`취득학점확인원에서 총 ${matched.length}개 과목을 이수 내역 및 학기별 시간표에 자동 반영했습니다!`);
         } else {
           transResult.innerHTML = '인식 가능한 과목 형식을 찾지 못했습니다. 건국대 종합정보시스템 수강내역/취득학점확인원을 그대로 복사해 붙여넣어 보세요.';
           transResult.classList.remove('hidden');
