@@ -3607,7 +3607,7 @@
       return result;
     }
 
-    const TIMETABLE_REMOTE_BASE = 'https://cashruner0112-arch.github.io/ku-compass-ai/data';
+    const TIMETABLE_REMOTE_ROOT = 'https://cashruner0112-arch.github.io/ku-compass-ai';
 
     async function fetchSemesterTimetablePool(sem) {
       const targetSem = sem || activeLiveSemester || '2026-2';
@@ -3616,11 +3616,13 @@
       }
       const urls = [
         `./data/timetable_${targetSem}.json`,
-        `${TIMETABLE_REMOTE_BASE}/timetable_${targetSem}.json`
+        `./timetable_${targetSem}.json`,
+        `${TIMETABLE_REMOTE_ROOT}/data/timetable_${targetSem}.json`,
+        `${TIMETABLE_REMOTE_ROOT}/timetable_${targetSem}.json`
       ];
       for (const url of urls) {
         try {
-          const res = await fetch(url, { cache: 'force-cache' });
+          const res = await fetch(url, { cache: 'default' });
           if (!res.ok) continue;
           const data = await res.json();
           const expanded = (data.courses || []).map(expandCompactCourse);
