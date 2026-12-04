@@ -98,13 +98,38 @@
 
         <!-- Compact Academic Context Controls -->
         <div class="bg-white rounded-xl border border-slate-200/80 p-2.5 space-y-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1.5">
-            <i data-lucide="building-2" class="w-3.5 h-3.5 ku-text shrink-0"></i>
-            <select id="dept-select" aria-label="학과 선택" class="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer truncate"></select>
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1.5">
+              <i data-lucide="landmark" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+              <select id="college-select" aria-label="단과대학 선택" class="w-full bg-transparent text-[11px] font-bold text-slate-600 focus:outline-none cursor-pointer truncate"></select>
+            </div>
+            <div class="flex items-center gap-1.5 bg-emerald-50/50 border border-emerald-200/80 rounded-lg px-2 py-1.5">
+              <i data-lucide="building-2" class="w-3.5 h-3.5 ku-text shrink-0"></i>
+              <select id="dept-select" aria-label="학과 선택" class="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer truncate"></select>
+            </div>
           </div>
-          <div class="grid grid-cols-2 rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
-            <button id="btn-single-major" class="py-1 rounded-md transition bg-white text-slate-900 shadow-xs">단일전공</button>
+          <div class="flex items-center justify-between gap-1.5 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1">
+            <span class="text-[10px] font-bold text-slate-500 shrink-0">입학 학번</span>
+            <select id="sidebar-admit-select" aria-label="입학 학번 선택" class="bg-transparent text-[11px] font-extrabold text-slate-800 focus:outline-none cursor-pointer text-right">
+              <option value="26학번">26학번 (개편)</option>
+              <option value="25학번">25학번 (개편)</option>
+              <option value="24학번">24학번 (구)</option>
+              <option value="23학번">23학번 (구)</option>
+              <option value="22학번">22학번 (구)</option>
+              <option value="21학번 이하">21학번↓ (구)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
+            <button id="btn-single-major" class="py-1 rounded-md transition bg-white text-slate-900 shadow-xs">단일(심화)</button>
             <button id="btn-double-major" class="py-1 rounded-md transition text-slate-500 hover:text-slate-900">다전공</button>
+            <button id="btn-minor-major" class="py-1 rounded-md transition text-slate-500 hover:text-slate-900">부전공</button>
+          </div>
+          <div id="second-major-sidebar-box" class="hidden pt-0.5 space-y-1">
+            <div id="second-major-sidebar-label" class="text-[10px] font-bold ku-text px-0.5">제2전공 (다전공) 학과</div>
+            <div class="flex items-center gap-1.5 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2 py-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5 ku-text shrink-0"></i>
+              <select id="second-dept-select" aria-label="제2전공 학과 선택" class="w-full bg-transparent text-xs font-bold ku-text focus:outline-none cursor-pointer truncate"></select>
+            </div>
           </div>
           <div class="pt-0.5">
             <div class="text-[10px] font-bold text-slate-400 mb-1 px-0.5">학년 체험 프리셋</div>
@@ -390,6 +415,68 @@
               <span id="badge-capstone" class="px-2 py-0.5 rounded-full font-semibold"></span>
             </label>
           </div>
+        </div>
+      </div>
+
+      <!-- Multi-Major / Minor Dedicated Tracker Card (다전공·부전공 선택 시 자동 표시) -->
+      <div id="second-major-card" class="hidden bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="sm-mode-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ku-green text-white">다전공 (복수전공)</span>
+              <h2 id="sm-card-title" class="text-sm font-extrabold text-slate-900">제2전공 이수 현황 및 추가 졸업요건</h2>
+            </div>
+            <p id="sm-card-sub" class="text-xs text-slate-500 mt-1">신청 시기: 3~8학기 등록예정자 · 매년 1월 / 7월 (학사정보시스템 제2전공 신청)</p>
+          </div>
+          <button id="btn-switch-minor-sim" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 ku-text text-xs font-bold transition shrink-0">
+            부전공 전환 시뮬레이션 →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span id="sm-credit-label" class="font-bold text-slate-700">제2전공 이수학점</span>
+              <span id="sm-credit-val" class="font-extrabold ku-text">0 / 36학점</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+              <div id="sm-credit-bar" class="h-full ku-green rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="sm-credit-note" class="text-[11px] text-slate-500 leading-relaxed"></p>
+          </div>
+
+          <div class="lg:col-span-7 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <div class="text-xs font-bold text-slate-700">건국대 공식 추가 졸업 관문 (제2전공)</div>
+            <div id="sm-gates-double" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input id="chk-second-eng" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#036B3F]" />
+                <div>
+                  <div class="font-bold text-slate-800">제2전공 영어강의 +1과목</div>
+                  <div id="sm-eng-desc" class="text-[11px] text-slate-500">원전공 2과목과 별도로 추가 1과목 필수</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input id="chk-second-capstone" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#036B3F]" />
+                <div>
+                  <div class="font-bold text-slate-800">제2전공 졸업논문 / 캡스톤</div>
+                  <div id="sm-cap-desc" class="text-[11px] text-slate-500">원전공·제2전공 양쪽 모두 합격 필수</div>
+                </div>
+              </label>
+            </div>
+            <div id="sm-gates-minor" class="hidden p-3 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900">
+              <strong>부전공 기준 안내:</strong> 추가 영어강의 및 제2전공 졸업논문 의무가 없습니다. 대신 별도 학위는 수여되지 않으며(원전공 학위증에 부전공 표기), <strong>원전공 전공학점은 단일전공 기준 그대로</strong> 이수해야 합니다.
+            </div>
+          </div>
+        </div>
+
+        <div id="sm-overlap-box" class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 space-y-1"></div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <span id="sm-courses-title" class="text-xs font-extrabold text-slate-800">제2전공 전공과목 빠른 체크 (클릭 시 제2전공 학점 즉시 반영)</span>
+            <span class="text-[11px] text-slate-400">선발 전 일선 이수 과목 → 이수구분 정정 가능</span>
+          </div>
+          <div id="sm-course-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
         </div>
       </div>
 
@@ -933,10 +1020,12 @@
           <div class="space-y-1.5">
             <label for="login-admit" class="font-bold text-slate-700 block">입학년도 (학번 기준)</label>
             <select id="login-admit" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#036B3F]/30 focus:border-[#036B3F]">
-              <option value="26학번" selected>2026학번 (신입생)</option>
-              <option value="25학번">2025학번</option>
-              <option value="24학번">2024학번</option>
-              <option value="23학번">2023학번</option>
+              <option value="26학번" selected>2026학번 (개편 교육과정)</option>
+              <option value="25학번">2025학번 (개편 교육과정)</option>
+              <option value="24학번">2024학번 (구 교육과정)</option>
+              <option value="23학번">2023학번 (구 교육과정)</option>
+              <option value="22학번">2022학번 (구 교육과정)</option>
+              <option value="21학번 이하">2021학번 이하 (구 교육과정)</option>
             </select>
           </div>
         </div>
@@ -959,6 +1048,7 @@
             </button>
           </div>
 
+          <p id="login-free-major-note" class="hidden text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">자유전공학부는 25학번부터 신설되어, 24학번 이하는 '학과 소속'으로 자동 설정됩니다.</p>
           <div id="college-free-subwrap" class="hidden pt-1">
             <label for="login-college-free" class="text-[11px] font-bold text-slate-600 block mb-1">단과대학자유전공학부 세부 선택</label>
             <select id="login-college-free" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-xs font-bold text-slate-800 focus:outline-none">
@@ -972,10 +1062,14 @@
           </div>
         </div>
 
-        <!-- Department Select -->
+        <!-- College -> Department 2-Step Select -->
         <div class="space-y-1.5">
           <label for="login-dept" id="login-dept-label" class="font-bold text-slate-700 block">진입 희망 학과 (또는 소속 학과)</label>
-          <select id="login-dept" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#036B3F]/30 focus:border-[#036B3F]"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="login-college" aria-label="단과대학 선택" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#036B3F]/30 focus:border-[#036B3F]"></select>
+            <select id="login-dept" aria-label="학과 선택" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 text-sm font-bold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#036B3F]/30 focus:border-[#036B3F]"></select>
+          </div>
+          <p id="login-dept-count-note" class="text-[11px] text-slate-500">2026학번 기준 12개 단과대학 · 공식 학과를 단과대별로 선택할 수 있습니다.</p>
         </div>
 
         <!-- Grade & Major Mode -->
@@ -1775,7 +1869,7 @@
       bio: {
         id: 'bio',
         name: '생명과학특성학과',
-        college: '이과대학',
+        college: '상허생명과학대학',
         domainTag: 'eng',
         capstoneTitle: '생명과학 연구실습 / 졸업논문 통과',
         capstoneSub: '실험실 연구 참여 및 졸업논문 발표 필수',
@@ -2139,6 +2233,386 @@
           yr2: ['해석학(수교)', '선형대수(수교)', '수학교육론'],
           yr3: ['현대대수학(수교)', '기하학일반', '수학교재연구및지도법'],
           yr4: ['학교현장실습및교직세미나']
+        },
+        // --- 공과대학 (+3 → 9) ---
+        {
+          id: 'mat', name: '재료공학과', college: '공과대학', domainTag: 'eng', total: 132, msc: 24, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '재료공학 캡스톤디자인 및 졸업논문 통과', engNote: '예: ELECTRONIC MATERIALS(Eng), NANOMATERIALS(Eng)',
+          tracks: [
+            ['semiMat', '반도체·디스플레이·전자재료', '반도체·박막·공정', '반도체재료, 박막공학, 전자재료물성 중심 첨단소재 트랙'],
+            ['energyMat', '이차전지·에너지·나노소재', '배터리·촉매·나노', '에너지저장재료, 전기화학, 나노소재공학 중심 배터리/에너지 트랙']
+          ],
+          yr1: ['재료공학입문', '재료과학기초'],
+          yr2: ['재료열역학', '결정학및X선회절', '재료상변태'],
+          yr3: ['ELECTRONIC MATERIALS(Eng)', 'ENERGY STORAGE MATERIALS(Eng)', '반도체공정재료'],
+          yr4: ['재료공학캡스톤디자인']
+        },
+        {
+          id: 'aero', name: '항공우주·모빌리티공학과', college: '공과대학', domainTag: 'eng', total: 132, msc: 24, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '항공우주·모빌리티 종합설계(캡스톤) 통과', engNote: '예: AERODYNAMICS(Eng), FLIGHT DYNAMICS(Eng)',
+          tracks: [
+            ['uam', 'UAM·드론·자율비행제어', 'UAM·자율비행·제어', '공기역학, 비행역학, 무인기제어 중심 차세대 모빌리티 트랙'],
+            ['space', '우주추진·위성시스템·구조', '우주·위성·추진', '항공우주추진, 궤도역학, 항공기구조역학 중심 우주/방산 트랙']
+          ],
+          yr1: ['항공우주공학개론', '모빌리티설계기초'],
+          yr2: ['공기역학1', '항공우주재료역학', '열유체역학'],
+          yr3: ['FLIGHT DYNAMICS AND CONTROL(Eng)', 'AEROSPACE PROPULSION(Eng)', '자율비행시스템'],
+          yr4: ['항공우주모빌리티종합설계']
+        },
+        {
+          id: 'bioeng', name: '생물공학과', college: '공과대학', domainTag: 'bio', total: 132, msc: 21, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '생물공학 캡스톤디자인 및 졸업연구 통과', engNote: '예: BIOPROCESS ENGINEERING(Eng), CELL CULTURE ENG(Eng)',
+          tracks: [
+            ['biopharm', '바이오의약품·세포배양공정', 'CMO·항체·배양', '생물반응공학, 세포배양공학, 바이오분리정제 중심 바이오제약 트랙'],
+            ['synbio', '합성생물학·대사공학·바이오소재', '합성생물·효소·소재', '분자생물공학, 대사공학, 바이오에너지 중심 첨단바이오 트랙']
+          ],
+          yr1: ['생물공학입문', '일반생물학및실험'],
+          yr2: ['생화학(생공)', '미생물공학', '생물공정열역학'],
+          yr3: ['BIOPROCESS ENGINEERING(Eng)', 'BIOPHARMACEUTICAL PROCESS(Eng)', '유전자재조합공학'],
+          yr4: ['생물공학캡스톤디자인']
+        },
+        // --- 문과대학 (+3 → 8) ---
+        {
+          id: 'chn', name: '중어중문학과', college: '문과대학', domainTag: 'hum', total: 132, msc: 0, req: 15, elecS: 51, elecD: 27, eng: 0,
+          capstone: '졸업논문 또는 HSK 6급 이상 인증 통과', engNote: '중어중문학과는 영어강의 의무 면제학과입니다',
+          tracks: [
+            ['bizChn', '중국비즈니스·통번역·지역학', '통번역·무역·중국시장', '비즈니스중국어, 한중번역연습, 현대중국사회 중심 실무 트랙'],
+            ['litChn', '중국문학·어학·문화콘텐츠', '문학·어학·콘텐츠', '중국어학개론, 중국현대문학, 중국문화스토리텔링 중심 인문 트랙']
+          ],
+          yr1: ['초급중국어회화', '중국어학입문'],
+          yr2: ['중급중국어강독', '중국문학사', '현대중국어문법'],
+          yr3: ['한중통번역실습', '중국비즈니스실무', '현대중국사회와문화'],
+          yr4: ['중어중문학졸업세미나']
+        },
+        {
+          id: 'phil', name: '철학과', college: '문과대학', domainTag: 'hum', total: 132, msc: 0, req: 15, elecS: 51, elecD: 27, eng: 0,
+          capstone: '철학 졸업논문 심사 통과', engNote: '철학과는 영어강의 의무 면제학과입니다',
+          tracks: [
+            ['aiEthics', 'AI윤리·논리학·인지과학철학', 'AI윤리·논리·테크', '기호논리학, 과학철학, AI와윤리 중심 융합 인문 트랙'],
+            ['classic', '동서양철학·미학·인문콘텐츠', '서양철학·동양·미학', '서양고대·근대철학, 동양철학사, 현대미학 중심 인문 트랙']
+          ],
+          yr1: ['철학입문', '논리학기초'],
+          yr2: ['서양철학사', '동양철학사', '윤리학개론'],
+          yr3: ['과학철학과AI윤리', '현대철학세미나', '미학과예술철학'],
+          yr4: ['철학졸업논문세미나']
+        },
+        {
+          id: 'geo', name: '지리학과', college: '문과대학', domainTag: 'soc', total: 132, msc: 6, req: 15, elecS: 51, elecD: 27, eng: 2,
+          capstone: '지리학 졸업논문 또는 GIS 프로젝트 심사', engNote: '예: GIS & SPATIAL ANALYSIS(Eng), URBAN GEOGRAPHY(Eng)',
+          tracks: [
+            ['gis', 'GIS·공간데이터·스마트시티', 'GIS·공간분석·데이터', '지리정보시스템(GIS), 원격탐사, 공간데이터분석 중심 데이터 트랙'],
+            ['urbanEnv', '도시지리·기후환경·지역개발', '도시·기후·ESG', '도시지리학, 기후변화와환경, 국토및지역계획 중심 환경/정책 트랙']
+          ],
+          yr1: ['지리학개론', '지도학및실습'],
+          yr2: ['지리정보시스템(GIS)', '인문지리학', '자연지리학'],
+          yr3: ['SPATIAL DATA ANALYSIS(Eng)', 'URBAN GEOGRAPHY(Eng)', '원격탐사응용'],
+          yr4: ['지리학졸업프로젝트']
+        },
+        // --- KU융합과학기술원 (+2 → 5, 2021학번↑ 영어 4과목) ---
+        {
+          id: 'sysbio', name: '시스템생명공학과', college: 'KU융합과학기술원', domainTag: 'bio', total: 132, msc: 21, req: 18, elecS: 54, elecD: 30, eng: 4,
+          capstone: '시스템생명공학 연구캡스톤(졸업논문) 통과', engNote: 'KIT 소속 2021학번↑ 전공 영어강의 4과목 필수 (예: SYSTEMS BIOLOGY(Eng))',
+          tracks: [
+            ['bioinfo', '바이오인포매틱스·오믹스·AI신약', '오믹스·유전체·AI', '시스템생물학, 생물정보학, 유전체데이터분석 중심 데이터바이오 트랙'],
+            ['molSys', '분자세포·단백질공학·바이오소재', '세포·단백질·신약', '분자생물학, 단백질공학, 세포신호전달 중심 의생명 트랙']
+          ],
+          yr1: ['시스템생명공학개론', '일반생물학및실험'],
+          yr2: ['세포생물학(KIT)', '생화학(KIT)', '분자유전학'],
+          yr3: ['SYSTEMS BIOLOGY(Eng)', 'BIOINFORMATICS(Eng)', 'PROTEIN ENGINEERING(Eng)'],
+          yr4: ['SYSTEMS BIO CAPSTONE(Eng)']
+        },
+        {
+          id: 'convbio', name: '융합생명공학과', college: 'KU융합과학기술원', domainTag: 'bio', total: 132, msc: 21, req: 18, elecS: 54, elecD: 30, eng: 4,
+          capstone: '융합생명공학 캡스톤디자인 및 졸업논문 통과', engNote: 'KIT 소속 2021학번↑ 전공 영어강의 4과목 필수 (예: BIOMEDICAL CONVERGENCE(Eng))',
+          tracks: [
+            ['biomed', '바이오메디컬·조직공학·재생의학', '바이오메디컬·재생의학', '생체재료학, 조직공학, 약물전달시스템 중심 의료바이오 트랙'],
+            ['biosensor', '바이오센서·진단기기·나노바이오', '진단기기·나노·센서', '나노바이오공학, 바이오센서공학, 분자진단학 중심 헬스케어 트랙']
+          ],
+          yr1: ['융합생명공학개론', '기초생명화학'],
+          yr2: ['생체재료기초', '분자세포생물학', '나노바이오입문'],
+          yr3: ['TISSUE ENGINEERING(Eng)', 'DRUG DELIVERY SYSTEMS(Eng)', 'BIOSENSORS(Eng)'],
+          yr4: ['CONVERGENCE BIO CAPSTONE(Eng)']
+        },
+        // --- 상허생명과학대학 (+3 → 4) ---
+        {
+          id: 'animal', name: '동물자원과학과', college: '상허생명과학대학', domainTag: 'bio', total: 132, msc: 12, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '동물자원과학 졸업논문 또는 실험보고서 통과', engNote: '예: ANIMAL NUTRITION(Eng), ANIMAL BIOTECHNOLOGY(Eng)',
+          tracks: [
+            ['petBio', '반려동물·동물영양·사료바이오', '반려동물·영양·사료', '동물영양학, 반려동물학, 사료가공학 중심 펫/바이오산업 트랙'],
+            ['smartFarm', '스마트축산·동물유전·축산식품', '스마트축산·유전·식품', '동물유전육종학, 스마트축산시스템, 식육과학 중심 애그테크 트랙']
+          ],
+          yr1: ['동물자원과학개론', '동물생물학'],
+          yr2: ['동물생리학', '동물영양학', '동물유전육종학'],
+          yr3: ['ANIMAL BIOTECHNOLOGY(Eng)', 'COMPANION ANIMAL SCIENCE(Eng)', '축산식품가공학'],
+          yr4: ['동물자원과학졸업연구']
+        },
+        {
+          id: 'crop', name: '식량자원과학과', college: '상허생명과학대학', domainTag: 'bio', total: 132, msc: 12, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '식량자원과학 졸업논문 심사 통과', engNote: '예: CROP PHYSIOLOGY(Eng), SMART AGRICULTURE(Eng)',
+          tracks: [
+            ['smartAg', '스마트팜·디지털농업·식물유전', '스마트팜·육종·그린바이오', '스마트농업시스템, 식물육종학, 식물분자생물학 중심 그린바이오 트랙'],
+            ['foodSec', '기후대응작물·식량안보·종자산업', '종자·기후·식량정책', '작물생리학, 토양비옥도, 종자산업론 중심 글로벌 식량 트랙']
+          ],
+          yr1: ['식량자원과학개론', '식물학입문'],
+          yr2: ['작물생리학', '식물유전학', '토양학'],
+          yr3: ['SMART AGRICULTURE(Eng)', 'PLANT BIOTECHNOLOGY(Eng)', '작물보호학'],
+          yr4: ['식량자원과학졸업연구']
+        },
+        {
+          id: 'envh', name: '환경보건과학과', college: '상허생명과학대학', domainTag: 'bio', total: 132, msc: 15, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '환경보건과학 캡스톤·졸업논문 통과', engNote: '예: ENVIRONMENTAL TOXICOLOGY(Eng), ESG & SUSTAINABILITY(Eng)',
+          tracks: [
+            ['esgEnv', 'ESG·기후환경·환경영향평가', 'ESG·탄소중립·환경기사', '환경화학, 대기·수질오염관리, ESG환경경영 중심 환경/ESG 트랙'],
+            ['health', '환경독성·위해성평가·산업보건', '독성학·보건·안전', '환경독성학, 인체위해성평가, 산업위생관리 중심 보건안전 트랙']
+          ],
+          yr1: ['환경보건과학개론', '환경화학기초'],
+          yr2: ['환경미생물학', '환경분석화학', '생태환경학'],
+          yr3: ['ENVIRONMENTAL TOXICOLOGY(Eng)', 'CLIMATE & ESG MANAGEMENT(Eng)', '위해성평가실습'],
+          yr4: ['환경보건과학졸업연구']
+        },
+        // --- 예술디자인대학 (+5 → 6) ---
+        {
+          id: 'indDes', name: '산업디자인학과', college: '예술디자인대학', domainTag: 'biz', total: 132, msc: 6, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '산업디자인 졸업전시회 작품 심사 통과', engNote: '예: PRODUCT DESIGN STUDIO(Eng), MOBILITY & UX(Eng)',
+          tracks: [
+            ['prodUx', '제품·모빌리티·하드웨어UX', '제품·모빌리티·3D', '제품디자인스튜디오, 3D모델링, 모빌리티디자인 중심 인더스트리얼 트랙'],
+            ['service', '서비스디자인·CMF·공간경험', '서비스·CMF·리서치', '디자인리서치, CMF디자인, 서비스디자인스튜디오 중심 경험디자인 트랙']
+          ],
+          yr1: ['기초입체조형', '산업디자인드로잉'],
+          yr2: ['제품디자인스튜디오1', '3D CAD모델링', '인간공학디자인'],
+          yr3: ['PRODUCT INNOVATION STUDIO(Eng)', 'SERVICE DESIGN THINKING(Eng)', '모빌리티디자인'],
+          yr4: ['산업디자인졸업전시프로젝트']
+        },
+        {
+          id: 'fashDes', name: '의상디자인학과', college: '예술디자인대학', domainTag: 'biz', total: 132, msc: 0, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '졸업패션쇼 작품 제작 및 심사 통과', engNote: '예: GLOBAL FASHION MARKETING(Eng), FASHION STUDIO(Eng)',
+          tracks: [
+            ['fashCol', '패션디자인·컬렉션·3D가상의상', '컬렉션·패턴·CLO3D', '패션일러스트레이션, 입체재단, 3D디지털패션 중심 크리에이티브 트랙'],
+            ['fashMd', '패션MD·브랜드마케팅·VMD', '패션MD·브랜딩·바잉', '패션머천다이징, 글로벌패션마케팅, 트렌드분석 중심 비즈니스 트랙']
+          ],
+          yr1: ['기초패션드로잉', '의복구성기초'],
+          yr2: ['패션디자인스튜디오1', '평면및입체재단', '패션소재기획'],
+          yr3: ['GLOBAL FASHION MARKETING(Eng)', 'DIGITAL 3D FASHION(Eng)', '패션머천다이징'],
+          yr4: ['졸업패션컬렉션스튜디오']
+        },
+        {
+          id: 'livDes', name: '리빙디자인학과', college: '예술디자인대학', domainTag: 'biz', total: 132, msc: 0, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '리빙디자인 졸업전시회 작품 심사 통과', engNote: '예: LIFESTYLE DESIGN(Eng), CRAFT & MATERIAL(Eng)',
+          tracks: [
+            ['interiorObj', '라이프스타일·가구·공간오브제', '리빙·가구·공간', '리빙오브제디자인, 가구·조명디자인, 공간스타일링 중심 라이프스타일 트랙'],
+            ['craftMat', '텍스타일·세라믹·금속공예디자인', '텍스타일·도자·공예', '섬유조형, 도자·금속공예, 친환경소재디자인 중심 소재크래프트 트랙']
+          ],
+          yr1: ['기초조형실습', '소재와표현'],
+          yr2: ['리빙디자인스튜디오1', '텍스타일디자인', '세라믹·금속조형'],
+          yr3: ['LIFESTYLE & SPACE STUDIO(Eng)', 'SUSTAINABLE MATERIAL(Eng)', '리빙브랜드기획'],
+          yr4: ['리빙디자인졸업스튜디오']
+        },
+        {
+          id: 'fineArt', name: '현대미술학과', college: '예술디자인대학', domainTag: 'hum', total: 132, msc: 0, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '현대미술 졸업전시 작품 심사 통과', engNote: '예: CONTEMPORARY ART THEORY(Eng), CURATORIAL PRACTICE(Eng)',
+          tracks: [
+            ['studioArt', '평면·입체·뉴미디어아트 창작', '회화·조형·미디어아트', '현대미술스튜디오, 설치·미디어아트, 포트폴리오크리틱 중심 작가 트랙'],
+            ['curate', '전시기획·아트매니지먼트·미술비평', '큐레이터·아트마켓', '현대미술비평, 전시기획실습, 아트비즈니스 중심 미술계/큐레이팅 트랙']
+          ],
+          yr1: ['기초드로잉과조형', '현대미술입문'],
+          yr2: ['현대미술스튜디오1', '미디어아트실습', '서양·한국현대미술사'],
+          yr3: ['CONTEMPORARY ART CRITICISM(Eng)', 'EXHIBITION CURATING(Eng)', '입체설치연구'],
+          yr4: ['현대미술졸업전시스튜디오']
+        },
+        {
+          id: 'film', name: '영상학과', college: '예술디자인대학', domainTag: 'hum', total: 132, msc: 0, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '졸업영상(영화·애니·VFX) 작품 상영 심사', engNote: '예: FILM DIRECTING STUDIO(Eng), VISUAL EFFECTS(Eng)',
+          tracks: [
+            ['cinema', '영화연출·촬영·시나리오·OTT', '영화·OTT·연출', '영상연출, 시나리오작법, 촬영·편집워크숍 중심 영화/영상 트랙'],
+            ['aniVfx', '3D애니메이션·VFX·모션그래픽', '3D애니·VFX·CG', '3D애니메이션, VFX합성, 디지털스토리텔링 중심 CG/애니 트랙']
+          ],
+          yr1: ['영상학개론', '기초영상제작실습'],
+          yr2: ['시나리오와스토리보드', '촬영및조명실습', '3D애니메이션기초'],
+          yr3: ['CINEMA DIRECTING LAB(Eng)', 'VFX & MOTION DESIGN(Eng)', '사운드디자인'],
+          yr4: ['영상학졸업작품워크숍']
+        },
+        // --- 사범대학 (+5 → 6) ---
+        {
+          id: 'jpEdu', name: '일어교육과', college: '사범대학', domainTag: 'hum', total: 132, msc: 0, req: 24, elecS: 36, elecD: 24, eng: 0,
+          capstone: '교육실습(교생) 및 교직적성·인성 통과', engNote: '일어교육과는 영어강의 의무 면제학과입니다 (중등정교사 2급)',
+          tracks: [
+            ['jpTeach', '중등임용·일본어교육과정', '임용·교직·일본어교육', '일본어교육론, 일본어교재연구및지도법, 교육실습 중심 임용 트랙'],
+            ['jpBiz', '일본지역학·한일통번역·글로벌실무', '통번역·일본기업', '실용일본어회화, 한일번역연습, 일본사회문화론 중심 글로벌 트랙']
+          ],
+          yr1: ['일본어학입문', '초급일본어회화'],
+          yr2: ['일본어문법론', '일본문학개론', '일본어교육론'],
+          yr3: ['일본어교재연구및지도법', '일본어음성학', '한일통번역연습'],
+          yr4: ['학교현장실습및교직세미나']
+        },
+        {
+          id: 'engEdu', name: '영어교육과', college: '사범대학', domainTag: 'hum', total: 132, msc: 0, req: 24, elecS: 36, elecD: 24, eng: 2,
+          capstone: '교육실습(교생) 및 교직적성·인성 통과', engNote: '전공 원어강의 다수 개설 (예: ENGLISH TEACHING METHODS(Eng))',
+          tracks: [
+            ['engTeach', '중등임용·TESOL·영어교육평가', '임용·TESOL·교직', '영어교육론, 영어교재연구및지도법, 제2언어습득론 중심 임용 트랙'],
+            ['engEdtech', 'AI영어에듀테크·글로벌커뮤니케이션', 'AI에듀테크·콘텐츠', '영어학개론, 디지털영어교육, 영미문학비평 중심 에듀테크/실무 트랙']
+          ],
+          yr1: ['영어학입문', '영미문학입문'],
+          yr2: ['영어음성음운론', '영어통사론', '영어교육론'],
+          yr3: ['ENGLISH TEACHING METHODS(Eng)', 'SECOND LANGUAGE ACQUISITION(Eng)', '영어교재연구및지도법'],
+          yr4: ['학교현장실습및교직세미나']
+        },
+        {
+          id: 'eduTech', name: '교육공학과', college: '사범대학', domainTag: 'sw', total: 132, msc: 6, req: 21, elecS: 42, elecD: 27, eng: 2,
+          capstone: '교육공학 캡스톤프로젝트 또는 교육실습 통과', engNote: '예: INSTRUCTIONAL DESIGN(Eng), AI IN EDUCATION(Eng)',
+          tracks: [
+            ['hrd', 'HRD·기업교육·교수설계(ID)', 'HRD·기업교육·컨설팅', '교수체제설계, 인적자원개발(HRD), 교육프로그램평가 중심 기업교육 트랙'],
+            ['aiEd', '에듀테크·AI학습분석·UX설계', 'AI에듀테크·러닝UX', '학습분석학, AI기반교육설계, 이러닝콘텐츠개발 중심 에듀테크 트랙']
+          ],
+          yr1: ['교육공학개론', '교육심리학'],
+          yr2: ['교수체제설계', '인적자원개발론(HRD)', '교육미디어제작'],
+          yr3: ['LEARNING ANALYTICS & AI(Eng)', 'INSTRUCTIONAL DESIGN LAB(Eng)', '교육프로그램평가'],
+          yr4: ['교육공학캡스톤프로젝트']
+        },
+        {
+          id: 'peEdu', name: '체육교육과', college: '사범대학', domainTag: 'hum', total: 132, msc: 6, req: 24, elecS: 36, elecD: 24, eng: 0,
+          capstone: '교육실습(교생) 및 체육실기·교직적성 통과', engNote: '체육교육과는 영어강의 의무 면제학과입니다 (중등정교사 2급)',
+          tracks: [
+            ['peTeach', '중등체육임용·스포츠교육학', '임용·교직·실기', '체육교육론, 운동생리학, 체육교재연구및지도법 중심 임용 트랙'],
+            ['sportsMed', '스포츠의학·트레이닝·스포츠산업', '재활·트레이닝·마케팅', '운동역학, 스포츠재활트레이닝, 스포츠경영학 중심 헬스/산업 트랙']
+          ],
+          yr1: ['체육학개론', '기초체력및육상실기'],
+          yr2: ['운동생리학', '운동역학', '체육교육론'],
+          yr3: ['체육교재연구및지도법', '스포츠심리학', '운동처방및재활'],
+          yr4: ['학교현장실습및교직세미나']
+        },
+        {
+          id: 'musEdu', name: '음악교육과', college: '사범대학', domainTag: 'hum', total: 132, msc: 0, req: 24, elecS: 36, elecD: 24, eng: 0,
+          capstone: '교육실습(교생) 및 졸업연주회 심사 통과', engNote: '음악교육과는 영어강의 의무 면제학과입니다 (중등정교사 2급)',
+          tracks: [
+            ['musTeach', '중등음악임용·음악교육과정', '임용·교직·국악/서양', '음악교육론, 화성학, 음악교재연구및지도법 중심 임용 트랙'],
+            ['perfComp', '연주·작곡·음악콘텐츠·지휘', '연주·작곡·콘텐츠', '전공실기, 합창·합주지휘, 컴퓨터음악제작 중심 연주/크리에이티브 트랙']
+          ],
+          yr1: ['음악이론및시창청음', '전공실기1'],
+          yr2: ['화성학및대위법', '서양·한국음악사', '음악교육론'],
+          yr3: ['음악교재연구및지도법', '합창지휘법', '컴퓨터음악과교육'],
+          yr4: ['학교현장실습및졸업연주']
+        },
+        // --- 2026 요람 정규 누락분 + 재학생 보완 (+7 → 59) ---
+        {
+          id: 'advBio', name: '첨단바이오공학부', college: 'KU융합과학기술원', domainTag: 'bio', total: 132, msc: 21, req: 18, elecS: 54, elecD: 30, eng: 4,
+          capstone: '첨단바이오공학 캡스톤디자인 및 졸업논문 통과', engNote: 'KIT 소속 2021학번↑ 전공 영어강의 4과목 필수 (예: STEM CELL & REGEN BIO(Eng))',
+          tracks: [
+            ['stemRegen', '줄기세포·재생의학·유전자치료', '줄기세포·재생바이오', '줄기세포생물학, 조직재생공학, 유전자치료학 중심 첨단재생바이오 트랙'],
+            ['biomedCos', '의생명공학·바이오헬스·기능성소재', '의생명·신약·바이오소재', '의생명공학개론, 바이오소재공학, 분자병리학 중심 바이오헬스 트랙']
+          ],
+          yr1: ['첨단바이오공학입문', '일반생물학및실험'],
+          yr2: ['세포분자생물학', '줄기세포생물학개론', '의생명생화학'],
+          yr3: ['STEM CELL ENGINEERING(Eng)', 'BIOMEDICAL MATERIALS(Eng)', 'REGENERATIVE MEDICINE(Eng)'],
+          yr4: ['ADVANCED BIO CAPSTONE(Eng)']
+        },
+        {
+          id: 'foodSci', name: '식품과학전공', college: '상허생명과학대학', domainTag: 'bio', total: 132, msc: 15, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '식품과학 캡스톤디자인 및 졸업연구 통과', engNote: '예: FOOD CHEMISTRY(Eng), FOOD BIOTECHNOLOGY(Eng)',
+          tracks: [
+            ['foodBio', '식품가공·발효·푸드테크R&D', '푸드테크·R&D·발효', '식품화학, 식품미생물학, 식품가공학 중심 식품기업 R&D 트랙'],
+            ['foodSafe', '식품안전·품질관리(HACCP)·영양기능성', '품질관리·HACCP·영양', '식품위생학, 식품분석및품질관리, 기능성식품학 중심 품질/안전 트랙']
+          ],
+          yr1: ['식품과학개론', '기초식품화학'],
+          yr2: ['식품미생물학', '식품가공학', '축산식품과학'],
+          yr3: ['FOOD BIOTECHNOLOGY(Eng)', 'FOOD SAFETY & HACCP(Eng)', '기능성식품학'],
+          yr4: ['식품과학졸업연구']
+        },
+        {
+          id: 'forest', name: '산림조경전공', college: '상허생명과학대학', domainTag: 'bio', total: 132, msc: 12, req: 18, elecS: 54, elecD: 30, eng: 2,
+          capstone: '산림조경 졸업설계 또는 졸업논문 통과', engNote: '예: URBAN LANDSCAPE DESIGN(Eng), FOREST ECOLOGY(Eng)',
+          tracks: [
+            ['landscape', '도시조경설계·정원·생태복원', '조경설계·조경기사·도시숲', '조경설계스튜디오, 생태복원공학, 도시녹지계획 중심 조경설계 트랙'],
+            ['carbonFor', '산림생태·탄소중립·산림치유', '산림탄소·ESG·산림기사', '산림생태학, 산림경영및탄소정책, 산림치유학 중심 기후/산림 트랙']
+          ],
+          yr1: ['산림조경학개론', '조경표현기법'],
+          yr2: ['조경설계스튜디오1', '산림생태학', '식물분류및수목학'],
+          yr3: ['URBAN LANDSCAPE STUDIO(Eng)', 'FOREST CARBON & ESG(Eng)', '생태복원공학'],
+          yr4: ['산림조경졸업설계']
+        },
+        {
+          id: 'acting', name: '매체연기학과', college: '예술디자인대학', domainTag: 'hum', total: 132, msc: 0, req: 21, elecS: 51, elecD: 27, eng: 0,
+          capstone: '졸업공연 또는 단편영상 연기작품 심사 통과', engNote: '매체연기학과는 실기 중심 학과로 영어강의 의무 면제 대상입니다',
+          tracks: [
+            ['screenAct', '카메라·영화·OTT 매체연기', '영화·드라마·OTT연기', '카메라연기실습, 매체연기워크숍, 오디션프로필제작 중심 스크린 연기 트랙'],
+            ['stageAct', '무대연기·화술·신체훈련·연출', '무대·화술·공연제작', '기초연기훈련, 호흡과화술, 공연제작실습 중심 공연/무대 트랙']
+          ],
+          yr1: ['기초연기실습', '호흡과발성·신체훈련'],
+          yr2: ['카메라연기실습1', '장면연기워크숍', '희곡및시나리오분석'],
+          yr3: ['매체연기프로젝트', '오디션실전연기', '영상연기연출협업'],
+          yr4: ['매체연기졸업작품공연']
+        },
+        {
+          id: 'convTalent', name: '융합인재학과', college: '사회과학대학', domainTag: 'soc', total: 132, msc: 0, req: 15, elecS: 51, elecD: 27, eng: 2,
+          capstone: '융합인재 졸업논문 또는 공공정책·법학 연구 통과', engNote: '예: PUBLIC POLICY & LAW(Eng), GLOBAL GOVERNANCE(Eng)',
+          tracks: [
+            ['publicLaw', '공공정책·법학·로스쿨·고시트랙', '로스쿨·행정고시·공공', '헌법·행정법기초, 공공정책분석, 법경제학 중심 전문자격/공공 트랙'],
+            ['bizData', '융합경영·사회데이터·글로벌전략', '컨설팅·데이터·기업전략', '사회과학데이터분석, 기업전략론, 융합리더십 중심 기업/컨설팅 트랙']
+          ],
+          yr1: ['융합인재학개론', '법학및사회과학입문'],
+          yr2: ['공공정책분석론', '헌법과행정법기초', '사회데이터통계'],
+          yr3: ['PUBLIC POLICY SEMINAR(Eng)', 'GLOBAL GOVERNANCE(Eng)', '융합전략과리더십'],
+          yr4: ['융합인재졸업세미나']
+        },
+        {
+          id: 'globalBiz', name: '글로벌비즈니스학과', college: '사회과학대학', domainTag: 'biz', total: 132, msc: 0, req: 15, elecS: 51, elecD: 27, eng: 2,
+          capstone: '글로벌비즈니스 졸업논문 또는 해외비즈니스 프로젝트 통과', engNote: '영어·중국어 원어강의 다수 개설 (예: GLOBAL TRADE & CHINA BIZ(Eng))',
+          tracks: [
+            ['chinaTrade', '한중통상·글로벌무역·현지비즈니스', '한중통상·무역·글로벌', '국제통상론, 중국비즈니스전략, 글로벌마케팅 중심 통상 트랙'],
+            ['globalMgt', '글로벌경영·다국적기업·국제금융', '다국적기업·국제금융', '국제경영학, 글로벌공급망관리(SCM), 국제금융론 중심 글로벌기업 트랙']
+          ],
+          yr1: ['글로벌비즈니스입문', '비즈니스중국어기초'],
+          yr2: ['국제경영학', '중국경제와시장분석', '국제무역실무'],
+          yr3: ['GLOBAL BUSINESS STRATEGY(Eng)', 'INTERNATIONAL MARKETING(Eng)', '한중통상실무'],
+          yr4: ['글로벌비즈니스캡스톤']
+        },
+        {
+          id: 'indMgmt', name: '산업경영융합학부', college: '공과대학', domainTag: 'biz', total: 132, msc: 6, req: 18, elecS: 51, elecD: 27, eng: 0,
+          capstone: '산업경영 실무 캡스톤프로젝트 통과', engNote: '재직자·성인학습자 특성화 학부 (학과 내규에 따라 영어강의 기준 적용)',
+          tracks: [
+            ['smartOps', '스마트제조·품질경영·SCM실무', '품질·SCM·생산혁신', '산업경영공학개론, 품질관리실무, 공급망관리(SCM) 중심 현장혁신 트랙'],
+            ['dxMgmt', '디지털전환(DX)·데이터경영·경영전략', 'DX·데이터·경영관리', '경영데이터분석, 디지털비즈니스전략, 프로젝트관리(PM) 중심 실무경영 트랙']
+          ],
+          yr1: ['산업경영융합개론', '실무경영통계'],
+          yr2: ['생산운영및SCM실무', '품질경영시스템', '디지털전환(DX)전략'],
+          yr3: ['프로젝트관리(PM)실무', '경영데이터분석응용', '스마트팩토리운영'],
+          yr4: ['산업경영융합캡스톤']
+        },
+        // --- ~2024학번 KIT 재학생 전용 (+3 → 총 62개 등록, 학번별 자동 필터링) ---
+        {
+          id: 'smartVeh', name: '스마트운행체공학과', college: 'KU융합과학기술원', domainTag: 'eng', total: 132, msc: 24, req: 18, elecS: 54, elecD: 30, eng: 4,
+          capstone: '스마트운행체 캡스톤디자인 및 졸업논문 통과', engNote: 'KIT 2021학번↑ 전공 영어강의 4과목 필수 (25학번↑ 항공우주·모빌리티공학과로 개편)',
+          tracks: [
+            ['autoVeh', '자율주행·드론·무인이동체제어', '자율주행·드론·ROS', '동역학, 무인비행체제어, 자율주행센서융합 중심 모빌리티 트랙'],
+            ['vehSys', '차량·항공시스템·전동화추진', '전동화·항공·시스템', '스마트운행체설계, 공기역학, 전동화구동시스템 중심 시스템 트랙']
+          ],
+          yr1: ['스마트운행체개론', '공학프로그래밍기초'],
+          yr2: ['동역학(KIT)', '제어공학개론', '유체및공기역학'],
+          yr3: ['AUTONOMOUS VEHICLES(Eng)', 'FLIGHT CONTROL LAB(Eng)', 'SENSOR FUSION(Eng)'],
+          yr4: ['SMART VEHICLE CAPSTONE(Eng)']
+        },
+        {
+          id: 'stemCell', name: '줄기세포재생공학과', college: 'KU융합과학기술원', domainTag: 'bio', total: 132, msc: 21, req: 18, elecS: 54, elecD: 30, eng: 4,
+          capstone: '줄기세포재생공학 졸업논문 및 연구캡스톤 통과', engNote: 'KIT 2021학번↑ 전공 영어강의 4과목 필수 (25학번↑ 첨단바이오공학부로 개편)',
+          tracks: [
+            ['regenMed', '줄기세포·오가노이드·재생의학', '줄기세포·오가노이드', '줄기세포생물학, 발생생물학, 조직재생공학 중심 세포치료 트랙'],
+            ['cellTher', '세포유전자치료제·바이오신약', 'CGT·유전자치료·신약', '분자세포생물학, 유전자편집기술, 바이오의약품개발 중심 신약 트랙']
+          ],
+          yr1: ['줄기세포재생공학개론', '일반생물학및실험'],
+          yr2: ['세포생물학(줄기)', '발생생물학', '분자유전학'],
+          yr3: ['STEM CELL BIOLOGY(Eng)', 'REGENERATIVE MEDICINE(Eng)', 'ORGANOID ENGINEERING(Eng)'],
+          yr4: ['STEM CELL CAPSTONE(Eng)']
+        },
+        {
+          id: 'biomed', name: '의생명공학과', college: 'KU융합과학기술원', domainTag: 'bio', total: 132, msc: 21, req: 18, elecS: 54, elecD: 30, eng: 4,
+          capstone: '의생명공학 졸업연구 및 캡스톤 통과', engNote: 'KIT 2021학번↑ 전공 영어강의 4과목 필수 (25학번↑ 첨단바이오공학부로 개편)',
+          tracks: [
+            ['medBio', '질병기전·면역학·신약개발', '면역학·병리·신약', '인체생리학, 면역학, 분자병리학 중심 의과학·신약 트랙'],
+            ['diagBio', '바이오마커·분자진단·헬스케어', '분자진단·바이오마커', '임상생화학, 분자진단학, 바이오데이터분석 중심 진단/헬스케어 트랙']
+          ],
+          yr1: ['의생명공학개론', '기초의생명화학'],
+          yr2: ['인체해부생리학', '면역학기초', '의생명생화학'],
+          yr3: ['MOLECULAR PATHOLOGY(Eng)', 'IMMUNOTHERAPY(Eng)', 'BIOMEDICAL DIAGNOSTICS(Eng)'],
+          yr4: ['BIOMEDICAL CAPSTONE(Eng)']
         }
       ];
 
@@ -2430,6 +2904,9 @@
       activeGradSub: 'overview',
       year: 1,
       majorMode: 'single',
+      secondDeptId: 'cse',
+      completedSecond: new Set(),
+      secondGates: { eng: false, capstone: false },
       selectedTrack: 'semi',
       courseCatFilter: 'ALL',
       ttCandFilter: 'ALL',
@@ -2467,7 +2944,154 @@
     let creditsChart = null;
     const TODAY = new Date('2026-12-02T00:00:00');
 
-    function getDept() { return DEPARTMENTS[state.deptId]; }
+    function getDept() { return DEPARTMENTS[state.deptId] || DEPARTMENTS.ee; }
+
+    function parseAdmitYearNum(rawStr) {
+      const m = String(rawStr || '26학번').match(/(\d{2})/);
+      return m ? 2000 + Number(m[1]) : 2026;
+    }
+
+    function getAdmitCohort(rawOverride = null) {
+      const raw = rawOverride || (state.userProfile && state.userProfile.admitYear) || '26학번';
+      const yearNum = parseAdmitYearNum(raw);
+      const isNew2025 = yearNum >= 2025;
+      return {
+        raw,
+        yearNum,
+        isNew2025,
+        regimeLabel: isNew2025 ? '2025~26 개편 교육과정' : '~2024 구 교육과정',
+        shortRegime: isNew2025 ? '개편 기준' : '구 기준',
+        geLabel: isNew2025 ? '기반교양(MSC)' : '지교(MSC)',
+        singleLabel: isNew2025 ? '단일(심화)' : '단일전공'
+      };
+    }
+
+    // Official Konkuk University 2025~2026 Academic Restructuring Metadata
+    // minYear: 신설 학번 (이전 학번에서는 선택 불가)
+    // maxYear: 통폐합/모집중지 직전 학번 (이후 학번에서는 선택 불가)
+    // legacyName: ~2024학번 공식 명칭 (25학번↑에서는 dept.name 사용)
+    // name25: 2025학번 전용 명칭 (26학번과 다른 경우)
+    const DEPT_COHORT_META = {
+      // 2025학번 신설 학과 (24학번 이하 미존재)
+      mat:        { minYear: 2025, migrateToLegacy: 'che' },
+      bioeng:     { minYear: 2025, migrateToLegacy: 'cosmetic' },
+      advBio:     { minYear: 2025, migrateToLegacy: 'stemCell' },
+      acting:     { minYear: 2025, migrateToLegacy: 'film' },
+      // ~2024학번 전용 학과 (2025 학사구조개편으로 모집중지/통폐합)
+      convTalent: { maxYear: 2024, migrateToNew: 'pub' },
+      globalBiz:  { maxYear: 2024, migrateToNew: 'trade' },
+      energy:     { maxYear: 2024, migrateToNew: 'che' },
+      smartVeh:   { maxYear: 2024, migrateToNew: 'aero' },
+      kitIct:     { maxYear: 2024, migrateToNew: 'cse' },
+      cosmetic:   { maxYear: 2024, migrateToNew: 'bioeng' },
+      stemCell:   { maxYear: 2024, migrateToNew: 'advBio' },
+      biomed:     { maxYear: 2024, migrateToNew: 'advBio' },
+      // 명칭 변경 학과 (25~26학번 명칭 vs ~24학번 구 명칭)
+      me:         { legacyName: '기계항공공학부' },
+      aero:       { legacyName: '항공우주정보시스템공학과' },
+      che:        { legacyName: '화학공학부' },
+      animal:     { nameNew: '동물자원전공', legacyName: '동물자원과학과' },
+      foodSci:    { nameNew: '식품과학전공', legacyName: '축산식품생명공학과' },
+      food:       { nameNew: '식품유통전공', legacyName: '식품유통공학과' },
+      envh:       { nameNew: '환경보건전공', legacyName: '환경보건과학과' },
+      forest:     { nameNew: '산림조경전공', legacyName: '산림조경학과' },
+      film:       { legacyName: '영상영화학과' },
+      indMgmt:    { legacyName: '신산업융합학과', name25: '신산업융합학과' }
+    };
+
+    function isDeptAvailableForCohort(deptId, rawOverride = null) {
+      const { yearNum } = getAdmitCohort(rawOverride);
+      const meta = DEPT_COHORT_META[deptId];
+      if (!meta) return true;
+      if (meta.minYear && yearNum < meta.minYear) return false;
+      if (meta.maxYear && yearNum > meta.maxYear) return false;
+      return true;
+    }
+
+    function migrateDeptForCohort(deptId, rawOverride = null) {
+      if (isDeptAvailableForCohort(deptId, rawOverride)) return deptId;
+      const { isNew2025 } = getAdmitCohort(rawOverride);
+      const meta = DEPT_COHORT_META[deptId] || {};
+      const mapped = isNew2025 ? meta.migrateToNew : meta.migrateToLegacy;
+      if (mapped && DEPARTMENTS[mapped] && isDeptAvailableForCohort(mapped, rawOverride)) return mapped;
+      return Object.keys(DEPARTMENTS).find(id => isDeptAvailableForCohort(id, rawOverride)) || 'ee';
+    }
+
+    function getDeptDisplayName(dept, rawOverride = null) {
+      if (!dept) return '';
+      const { yearNum, isNew2025 } = getAdmitCohort(rawOverride);
+      const meta = DEPT_COHORT_META[dept.id];
+      if (!meta) return dept.name;
+      if (yearNum === 2025 && meta.name25) return meta.name25;
+      if (isNew2025 && meta.nameNew) return meta.nameNew;
+      if (!isNew2025 && meta.legacyName) return meta.legacyName;
+      return dept.name;
+    }
+
+    function getCollegeDisplayName(collegeKey, rawOverride = null) {
+      const { isNew2025 } = getAdmitCohort(rawOverride);
+      if (collegeKey === 'KU융합과학기술원') return isNew2025 ? '융합과학기술원' : 'KU융합과학기술원';
+      if (collegeKey === '상허생명과학대학') return isNew2025 ? '생명과학대학' : '상허생명과학대학';
+      return collegeKey;
+    }
+
+    function getMajorTargetForCohort(dept, mode) {
+      const { isNew2025 } = getAdmitCohort();
+      const baseSingle = (dept.rules.single['전필'] || 0) + (dept.rules.single['전선'] || 0);
+      const isHumSoc = ['문과대학', '사회과학대학', '경영대학', '부동산과학원'].includes(dept.college);
+      const isEdu = dept.college === '사범대학';
+      const isSpecial = ['건축대학', '수의과대학'].includes(dept.college);
+
+      if (mode === 'double') {
+        if (isEdu) return 50;
+        return isNew2025 ? 36 : 40;
+      }
+      if (mode === 'minor') {
+        if (isNew2025) {
+          if (isSpecial) return baseSingle;
+          return isHumSoc ? 51 : 54;
+        }
+        // ~2024학번 부전공: 원전공은 기존 단일전공 기준 그대로 유지
+        return isSpecial || isEdu ? baseSingle : Math.max(54, baseSingle - 6);
+      }
+      // single
+      if (isNew2025) return baseSingle; // 2025~26 심화전공 필수 (원전공 72 등)
+      if (isSpecial || isEdu) return baseSingle;
+      return Math.max(54, baseSingle - 6); // ~2024 구 단일전공 (심화전공 의무 없음)
+    }
+
+    function getSecondMajorTargetForCohort(secDept, mode) {
+      const { isNew2025 } = getAdmitCohort();
+      const isHumSoc = ['문과대학', '사회과학대학', '경영대학', '부동산과학원'].includes(secDept.college);
+      const isEdu = secDept.college === '사범대학';
+      if (mode === 'double') {
+        if (isEdu) return 50;
+        return isNew2025 ? 36 : 40;
+      }
+      // minor
+      if (isNew2025) return isHumSoc ? 21 : 24;
+      return 24; // 2009~2024학번: 부전공 24학점 이상
+    }
+
+    function getPrimaryRules(dept = getDept()) {
+      const base = dept.rules[state.majorMode === 'double' ? 'double' : 'single'];
+      const targetMajor = getMajorTargetForCohort(dept, state.majorMode);
+      const reqMajor = Math.min(base['전필'] || 0, targetMajor);
+      const elecMajor = Math.max(0, targetMajor - reqMajor);
+      return {
+        ...base,
+        '전필': reqMajor,
+        '전선': elecMajor,
+        englishCourses: dept.rules.single.englishCourses
+      };
+    }
+    function getSecondDept() {
+      if (state.secondDeptId === state.deptId || !DEPARTMENTS[state.secondDeptId]) {
+        const fallback = Object.keys(DEPARTMENTS).find(id => id !== state.deptId) || 'cse';
+        state.secondDeptId = fallback;
+      }
+      return DEPARTMENTS[state.secondDeptId];
+    }
     function getAllCourses() { return [...getDept().courses, ...COMMON_GE_COURSES, ...(state.customCourses || [])]; }
 
     // Official Konkuk Prerequisite Chain Map (선후수 이수체계 Rule Engine)
@@ -2514,6 +3138,9 @@
           deptId: state.deptId,
           year: state.year,
           majorMode: state.majorMode,
+          secondDeptId: state.secondDeptId,
+          completedSecond: [...state.completedSecond],
+          secondGates: state.secondGates,
           selectedTrack: state.selectedTrack,
           completed: [...state.completed],
           kum: state.kum,
@@ -2539,6 +3166,9 @@
         state.deptId = data.deptId;
         state.year = Number(data.year) || 1;
         state.majorMode = data.majorMode || 'single';
+        if (data.secondDeptId && DEPARTMENTS[data.secondDeptId]) state.secondDeptId = data.secondDeptId;
+        state.completedSecond = new Set(Array.isArray(data.completedSecond) ? data.completedSecond : []);
+        if (data.secondGates) state.secondGates = Object.assign({ eng: false, capstone: false }, data.secondGates);
         state.selectedTrack = data.selectedTrack || Object.keys(DEPARTMENTS[data.deptId].tracks)[0];
         state.completed = new Set(Array.isArray(data.completed) ? data.completed : []);
         state.kum = Number(data.kum) || 0;
@@ -2577,20 +3207,7 @@
       ctx.fillStyle = '#d1fae5';
       ctx.fillText(`총 ${totalC}학점 (${selected.length}과목) · 건국대학교 맞춤형 학사·교양 시뮬레이션`, 28, 60);
 
-      // Prerequisite Chain Check for all selected timetable courses
-      const prereqWarnings = [];
-      selectedCourses.forEach(c => {
-        const missing = getMissingPrereqs(c);
-        if (missing.length) prereqWarnings.push(`<strong>${c.name}</strong> → 선수과목 미이수: ${missing.join(', ')}`);
-      });
-      const prereqBox = document.getElementById('tt-prereq-warning');
-      if (prereqWarnings.length) {
-        prereqBox.classList.remove('hidden');
-        prereqBox.innerHTML = `<div class="font-extrabold text-rose-800 flex items-center gap-1.5">⚠️ 선후수 이수체계 경고 (${prereqWarnings.length}건)</div>` +
-          prereqWarnings.map(w => `<div>• ${w}</div>`).join('');
-      } else {
-        prereqBox.classList.add('hidden');
-      }
+
 
       const days = ['월', '화', '수', '목', '금'];
       const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
@@ -2666,7 +3283,9 @@
       const link = document.createElement('a');
       link.download = `KU-Compass_${dept.name}_${state.year}학년_시간표.png`;
       link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
       showToast('시간표 이미지(PNG)를 저장했습니다!');
     }
     function getOriginLabel() {
@@ -2674,7 +3293,7 @@
       if (state.userProfile.origin === 'college_free') return state.userProfile.collegeFreeName || '단과대학자유전공학부';
       return getDept().name;
     }
-    function isFreeMajor() { return state.userProfile.origin === 'ku_free' || state.userProfile.origin === 'college_free'; }
+    function isFreeMajor() { return getAdmitCohort().isNew2025 && (state.userProfile.origin === 'ku_free' || state.userProfile.origin === 'college_free'); }
 
     function applyDeptAndPreset(deptId, yearNum, silent = false) {
       state.deptId = deptId;
@@ -2723,7 +3342,7 @@
         sums[c.category] = (sums[c.category] || 0) + c.credits;
       });
 
-      const rules = dept.rules[state.majorMode];
+      const rules = getPrimaryRules(dept);
       const total = Object.values(sums).reduce((a, b) => a + b, 0);
       const majorTotal = sums['전필'] + sums['전선'];
       const majorTarget = rules['전필'] + rules['전선'];
@@ -2885,12 +3504,110 @@
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
+
+    function renderSecondMajorCard() {
+      const card = document.getElementById('second-major-card');
+      if (!card) return;
+      if (state.majorMode === 'single') {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      const primary = getDept();
+      const sec = getSecondDept();
+      const isDouble = state.majorMode === 'double';
+
+      const cohort = getAdmitCohort();
+      const doubleTarget = getSecondMajorTargetForCohort(sec, 'double');
+      const minorTarget = getSecondMajorTargetForCohort(sec, 'minor');
+      const targetCredits = isDouble ? doubleTarget : minorTarget;
+
+      const secCourses = (sec.courses || []).filter(c => (c.category === '전필' || c.category === '전선' || c.category === '지교(MSC)') && c.credits <= 4);
+      const earnedCredits = secCourses
+        .filter(c => state.completedSecond.has(c.code))
+        .reduce((acc, c) => acc + c.credits, 0);
+      const pct = Math.min(100, Math.round((earnedCredits / targetCredits) * 100));
+
+      document.getElementById('sm-mode-badge').textContent = isDouble
+        ? `다전공 (${cohort.raw} · ${doubleTarget}학점)`
+        : `부전공 (${cohort.raw} · ${minorTarget}학점)`;
+      document.getElementById('sm-card-title').textContent = `${getDeptDisplayName(primary)}(원전공) + ${getDeptDisplayName(sec)}(${isDouble ? '다전공' : '부전공'})`;
+      document.getElementById('sm-credit-label').textContent = `${sec.name} ${isDouble ? '다전공' : '부전공'} 이수학점`;
+      document.getElementById('sm-credit-val').textContent = `${earnedCredits} / ${targetCredits}학점 (${pct}%)`;
+      document.getElementById('sm-credit-bar').style.width = `${pct}%`;
+
+      const primarySingleMajor = getMajorTargetForCohort(primary, 'single');
+      const primaryDoubleMajor = getMajorTargetForCohort(primary, 'double');
+      const primaryMinorMajor = getMajorTargetForCohort(primary, 'minor');
+      const savedForDouble = Math.max(0, primarySingleMajor - primaryDoubleMajor);
+      const savedForMinor = Math.max(0, primarySingleMajor - primaryMinorMajor);
+      const diffDoubleToMinor = Math.max(0, primaryMinorMajor - primaryDoubleMajor);
+
+      document.getElementById('sm-credit-note').innerHTML = isDouble
+        ? `[${cohort.raw} ${cohort.shortRegime}] 다전공 선택 시 원전공이 <strong>${primaryDoubleMajor}학점</strong>(단일 대비 -${savedForDouble}학점)으로 경감되고, 제2전공 <strong>${doubleTarget}학점</strong>을 추가 이수합니다.`
+        : (cohort.isNew2025
+          ? `[${cohort.raw} 개편 기준] 부전공 선택 시 원전공이 <strong>${primaryMinorMajor}학점</strong>(심화 대비 -${savedForMinor}학점)으로 하향되고, 부전공 <strong>${minorTarget}학점</strong>을 추가 이수합니다.`
+          : `[${cohort.raw} 구 기준] 부전공은 원전공 단일 기준(<strong>${primaryMinorMajor}학점</strong>)을 그대로 유지하며, 부전공 <strong>${minorTarget}학점 이상</strong>을 추가 이수합니다.`);
+
+      document.getElementById('sm-gates-double').classList.toggle('hidden', !isDouble);
+      document.getElementById('sm-gates-minor').classList.toggle('hidden', isDouble);
+      const secEngExempt = (sec.rules.single.englishCourses || 0) === 0;
+      document.getElementById('sm-eng-desc').textContent = secEngExempt
+        ? `${sec.name}은(는) 영어강의 면제·권장 학과입니다.`
+        : `원전공 ${primary.rules.single.englishCourses}과목 + ${sec.name} 영어강의 1과목 (총 ${primary.rules.single.englishCourses + 1}과목)`;
+      document.getElementById('sm-cap-desc').textContent = `${sec.name} ${sec.capstoneTitle || '졸업논문/캡스톤'} 합격 필수`;
+      document.getElementById('chk-second-eng').checked = state.secondGates.eng || secEngExempt;
+      document.getElementById('chk-second-capstone').checked = state.secondGates.capstone;
+
+      const simBtn = document.getElementById('btn-switch-minor-sim');
+      simBtn.textContent = isDouble
+        ? `부전공 전환 시뮬 (원전공 +${diffDoubleToMinor}학점 / 2전공 ${minorTarget}학점) →`
+        : `다전공(복수전공)으로 전환 시뮬 (원전공 -${diffDoubleToMinor}학점 / 2전공 ${doubleTarget}학점) →`;
+
+      const normName = (n) => (n || '').replace(/\s+/g, '').replace(/[()]/g, '').toLowerCase();
+      const primNames = new Set((primary.courses || []).map(c => normName(c.name)));
+      const overlaps = secCourses.filter(c => primNames.has(normName(c.name)));
+      const ovBox = document.getElementById('sm-overlap-box');
+      if (overlaps.length > 0) {
+        ovBox.innerHTML = `
+          <div class="font-extrabold text-amber-800">중복과목 감지 (${overlaps.length}과목): ${overlaps.map(c => c.name).join(', ')}</div>
+          <div>건국대 규정상 동일과목은 <strong>원전공과 ${isDouble ? '다전공' : '부전공'}에 중복 인정 불가(택1)</strong>입니다. 선발 전 일반선택으로 미리 들은 과목은 성적 등재 후 원전공 단과대 행정실에 <strong>이수구분 정정</strong>을 신청해 제2전공 학점으로 인정받을 수 있습니다.</div>
+        `;
+      } else {
+        ovBox.innerHTML = `
+          <div class="font-extrabold text-emerald-800">중복과목 충돌 없음 · 이수구분 정정 팁</div>
+          <div>${primary.name}과 ${sec.name} 주요 과목 간 중복이 감지되지 않았습니다. 선발 전 일반선택으로 미리 이수한 ${sec.name} 전공과목은 선발 후 원전공 단과대 행정실에 <strong>이수구분 정정 신청서</strong>를 내면 제2전공 학점으로 인정됩니다.</div>
+        `;
+      }
+
+      const grid = document.getElementById('sm-course-grid');
+      grid.innerHTML = secCourses.slice(0, 12).map(c => {
+        const checked = state.completedSecond.has(c.code);
+        const isOverlap = primNames.has(normName(c.name));
+        return `
+          <button type="button" data-sm-code="${c.code}" class="sm-course-btn text-left p-2.5 rounded-xl border transition flex items-start justify-between gap-2 ${checked ? 'bg-emerald-50/80 border-emerald-300' : 'bg-white border-slate-200 hover:border-emerald-200'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${c.category}</span>
+                ${c.isEng ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">ENG</span>' : ''}
+                ${isOverlap ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">중복주의</span>' : ''}
+              </div>
+              <div class="text-xs font-bold text-slate-800 mt-1 truncate">${c.name}</div>
+              <div class="text-[10px] text-slate-400">${c.year}학년 · ${c.credits}학점</div>
+            </div>
+            <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] font-extrabold shrink-0 mt-0.5 ${checked ? 'ku-green text-white border-[#036B3F]' : 'border-slate-300 text-transparent'}">✓</span>
+          </button>
+        `;
+      }).join('');
+    }
+
     function renderAll() {
       const creditInfo = computeCredits();
       const gateInfo = computeGates(creditInfo);
 
       renderHeaderAndTabs();
       renderCoachBanner(creditInfo, gateInfo);
+      renderSecondMajorCard();
       renderGraduationTab(creditInfo, gateInfo);
       renderTracksTab();
       renderTimetableTab();
@@ -2901,32 +3618,102 @@
       lucide.createIcons();
     }
 
+    const COLLEGE_ORDER = [
+      '공과대학', '문과대학', '이과대학', '사회과학대학', '경영대학',
+      'KU융합과학기술원', '건축대학', '부동산과학원', '상허생명과학대학',
+      '수의과대학', '예술디자인대학', '사범대학'
+    ];
+
+    function getCollegesGrouped(excludeId = null, rawOverride = null) {
+      const map = {};
+      Object.values(DEPARTMENTS).forEach(d => {
+        if (excludeId && d.id === excludeId) return;
+        if (!isDeptAvailableForCohort(d.id, rawOverride)) return;
+        const col = d.college || '기타';
+        if (!map[col]) map[col] = [];
+        map[col].push(d);
+      });
+      const orderedNames = [
+        ...COLLEGE_ORDER.filter(c => map[c] && map[c].length > 0),
+        ...Object.keys(map).filter(c => !COLLEGE_ORDER.includes(c))
+      ];
+      return orderedNames.map(col => ({
+        college: col,
+        displayCollege: getCollegeDisplayName(col, rawOverride),
+        depts: map[col].slice().sort((a, b) =>
+          getDeptDisplayName(a, rawOverride).localeCompare(getDeptDisplayName(b, rawOverride), 'ko')
+        )
+      }));
+    }
+
+    function buildCollegeOptionsHtml(selectedCollege, rawOverride = null) {
+      return getCollegesGrouped(null, rawOverride).map(g =>
+        `<option value="${g.college}" ${g.college === selectedCollege ? 'selected' : ''}>${g.displayCollege} (${g.depts.length})</option>`
+      ).join('');
+    }
+
+    function buildDeptOptionsForCollegeHtml(collegeName, selectedDeptId, rawOverride = null) {
+      const groups = getCollegesGrouped(null, rawOverride);
+      const group = groups.find(g => g.college === collegeName) || groups[0];
+      if (!group) return '';
+      return group.depts.map(d =>
+        `<option value="${d.id}" ${d.id === selectedDeptId ? 'selected' : ''}>${getDeptDisplayName(d, rawOverride)}</option>`
+      ).join('');
+    }
+
+    function buildDeptOptgroupsHtml(selectedId, excludeId = null, prefix = '', rawOverride = null) {
+      return getCollegesGrouped(excludeId, rawOverride).map(g =>
+        `<optgroup label="${g.displayCollege} (${g.depts.length})">` +
+        g.depts.map(d =>
+          `<option value="${d.id}" ${d.id === selectedId ? 'selected' : ''}>${prefix}${getDeptDisplayName(d, rawOverride)}</option>`
+        ).join('') +
+        `</optgroup>`
+      ).join('');
+    }
+
     function renderHeaderAndTabs() {
       const dept = getDept();
-      // Populate department select
+      // Populate 2-step College -> Department selects in sidebar
+      const colSel = document.getElementById('college-select');
       const sel = document.getElementById('dept-select');
-      sel.innerHTML = Object.values(DEPARTMENTS).map(d =>
-        `<option value="${d.id}" ${d.id === state.deptId ? 'selected' : ''}>${d.name} (${d.college})</option>`
-      ).join('');
+      if (colSel) {
+        colSel.innerHTML = buildCollegeOptionsHtml(dept.college);
+      }
+      sel.innerHTML = buildDeptOptionsForCollegeHtml(dept.college, state.deptId);
 
       const freeFlag = isFreeMajor();
       const originLabel = getOriginLabel();
+      const dName = getDeptDisplayName(dept);
+      const cName = getCollegeDisplayName(dept.college);
       const originText = freeFlag
-        ? `${originLabel} → ${dept.name} 진입 예정`
-        : `${dept.name} (${dept.college}) 소속`;
+        ? `${originLabel} → ${dName} 진입 예정`
+        : `${dName} (${cName}) 소속`;
       document.getElementById('header-subtitle').textContent =
         `${originText} · 1~4학년 학사·트랙·위인전 AI 내비게이터`;
       document.getElementById('header-user-pill').textContent =
-        `${state.userProfile.name} · ${state.userProfile.admitYear} · ${freeFlag ? originLabel.replace('자유전공학부', '자전') : dept.name} ${state.year}학년`;
+        `${state.userProfile.name} · ${state.userProfile.admitYear} · ${freeFlag ? originLabel.replace('자유전공학부', '자전') : dName} ${state.year}학년`;
 
       const btnSingle = document.getElementById('btn-single-major');
       const btnDouble = document.getElementById('btn-double-major');
-      if (state.majorMode === 'single') {
-        btnSingle.className = 'px-2.5 py-1 rounded-md transition bg-white text-slate-900 shadow-sm';
-        btnDouble.className = 'px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900';
-      } else {
-        btnDouble.className = 'px-2.5 py-1 rounded-md transition bg-white text-slate-900 shadow-sm';
-        btnSingle.className = 'px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900';
+      const btnMinor = document.getElementById('btn-minor-major');
+      const activeCls = 'py-1 rounded-md transition bg-white text-slate-900 shadow-xs font-bold';
+      const idleCls   = 'py-1 rounded-md transition text-slate-500 hover:text-slate-900';
+      const cohort = getAdmitCohort();
+      const sbAdmit = document.getElementById('sidebar-admit-select');
+      if (sbAdmit) sbAdmit.value = cohort.raw;
+      btnSingle.textContent = cohort.singleLabel;
+      btnSingle.className = state.majorMode === 'single' ? activeCls : idleCls;
+      btnDouble.className = state.majorMode === 'double' ? activeCls : idleCls;
+      if (btnMinor) btnMinor.className = state.majorMode === 'minor' ? activeCls : idleCls;
+
+      const smBox = document.getElementById('second-major-sidebar-box');
+      const smLbl = document.getElementById('second-major-sidebar-label');
+      const smSel = document.getElementById('second-dept-select');
+      if (smBox && smSel) {
+        smBox.classList.toggle('hidden', state.majorMode === 'single');
+        if (smLbl) smLbl.textContent = state.majorMode === 'minor' ? '부전공 학과 선택' : '제2전공 (다전공) 학과';
+        const secDept = getSecondDept();
+        smSel.innerHTML = buildDeptOptgroupsHtml(secDept.id, state.deptId);
       }
 
       document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -3073,8 +3860,13 @@
       gLabel.textContent = gateInfo.doneCount === 6 ? '모든 관문 충족 완료' : `${6 - gateInfo.doneCount}개 항목 보완 필요`;
       gLabel.className = gateInfo.doneCount === 6 ? 'mt-2 text-xs font-bold ku-text' : 'mt-2 text-xs font-semibold text-amber-600';
 
-      document.getElementById('chart-dept-title').textContent = `이수구분별 학점 현황 (${dept.name} 요람 기준)`;
-      document.getElementById('major-mode-pill').textContent = state.majorMode === 'single' ? `단일전공 (전선 ${rules['전선']})` : `다전공 (전선 ${rules['전선']})`;
+      const cohort = getAdmitCohort();
+      document.getElementById('chart-dept-title').textContent = `이수구분별 학점 현황 (${getDeptDisplayName(dept)} · ${cohort.raw} ${cohort.shortRegime})`;
+      document.getElementById('major-mode-pill').textContent = state.majorMode === 'single'
+        ? `${cohort.singleLabel} · 전공 ${majorTarget}학점`
+        : (state.majorMode === 'double'
+          ? `다전공 (${cohort.raw} · 원${majorTarget}+제2 ${getSecondMajorTargetForCohort(getSecondDept(), 'double')})`
+          : `부전공 (${cohort.raw} · 원${majorTarget}+부${getSecondMajorTargetForCohort(getSecondDept(), 'minor')})`);
       document.getElementById('eng-req-count').textContent = rules.englishCourses;
       document.getElementById('eng-example-text').textContent = dept.engExample;
       document.getElementById('capstone-title-text').textContent = dept.capstoneTitle;
@@ -3100,9 +3892,10 @@
       document.getElementById('gate-capstone').checked = gateInfo.capOk;
       setBadge('badge-capstone', gateInfo.capOk);
 
-      const labels = ['기교', '심교', '지필', '지교(MSC)', '전필', '전선'];
-      const currentVals = labels.map(l => sums[l] || 0);
-      const targetVals = labels.map(l => rules[l]);
+      const rawKeys = ['기교', '심교', '지필', '지교(MSC)', '전필', '전선'];
+      const labels = ['기교', '심교', '지필', cohort.geLabel, '전필', '전선'];
+      const currentVals = rawKeys.map(l => sums[l] || 0);
+      const targetVals = rawKeys.map(l => rules[l]);
 
       if (!creditsChart) {
         const ctx = document.getElementById('creditsChart').getContext('2d');
@@ -3126,6 +3919,7 @@
           }
         });
       } else {
+        creditsChart.data.labels = labels;
         creditsChart.data.datasets[0].data = currentVals;
         creditsChart.data.datasets[1].data = targetVals;
         creditsChart.update();
@@ -3612,13 +4406,13 @@
 
       const selA = document.getElementById('compare-dept-a');
       const selB = document.getElementById('compare-dept-b');
-      selA.innerHTML = deptList.map(d => `<option value="${d.id}" ${d.id === state.compareDeptA ? 'selected' : ''}>A: ${d.name}</option>`).join('');
-      selB.innerHTML = deptList.map(d => `<option value="${d.id}" ${d.id === state.compareDeptB ? 'selected' : ''}>B: ${d.name}</option>`).join('');
+      selA.innerHTML = buildDeptOptgroupsHtml(state.compareDeptA, null, 'A: ');
+      selB.innerHTML = buildDeptOptgroupsHtml(state.compareDeptB, null, 'B: ');
 
       const dA = DEPARTMENTS[state.compareDeptA];
       const dB = DEPARTMENTS[state.compareDeptB];
-      const rA = dA.rules[state.majorMode];
-      const rB = dB.rules[state.majorMode];
+      const rA = getPrimaryRules(dA);
+      const rB = getPrimaryRules(dB);
 
       const curCredits = computeCredits().total;
       const remA = Math.max(0, rA.total - curCredits);
@@ -3844,7 +4638,7 @@
         }
       });
 
-      if (engMatched >= getDept().rules[state.majorMode].englishCourses) state.gates.english = true;
+      if (engMatched >= getPrimaryRules().englishCourses) state.gates.english = true;
       return { matched, newlyAdded };
     }
 
@@ -4151,6 +4945,44 @@ ${buildSmartFallbackReply(q)}`
     // 7. EVENT LISTENERS & INIT
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('sidebar-admit-select')?.addEventListener('change', e => {
+        const oldDept = getDept();
+        const oldName = getDeptDisplayName(oldDept);
+        state.userProfile.admitYear = e.target.value;
+        const c = getAdmitCohort();
+        const notes = [];
+        if (!c.isNew2025 && (state.userProfile.origin === 'ku_free' || state.userProfile.origin === 'college_free')) {
+          state.userProfile.origin = 'regular';
+          notes.push('학과 소속 전환');
+        }
+        const migratedId = migrateDeptForCohort(state.deptId);
+        if (migratedId !== state.deptId) {
+          state.deptId = migratedId;
+          state.selectedTrack = Object.keys(DEPARTMENTS[migratedId].tracks)[0];
+          notes.push(`${oldName} → ${getDeptDisplayName(DEPARTMENTS[migratedId])} 자동 매핑`);
+        } else {
+          const newName = getDeptDisplayName(DEPARTMENTS[state.deptId]);
+          if (newName !== oldName) notes.push(`학과명 '${newName}' 반영`);
+        }
+        if (state.secondDeptId) {
+          const migSec = migrateDeptForCohort(state.secondDeptId);
+          if (migSec !== state.secondDeptId && migSec !== state.deptId) state.secondDeptId = migSec;
+        }
+        renderAll();
+        showToast(notes.length
+          ? `${c.raw} 기준 적용 (${notes.join(' · ')})`
+          : `${c.raw} (${c.regimeLabel}) 졸업요건으로 자동 전환했습니다.`);
+      });
+
+      document.getElementById('college-select')?.addEventListener('change', e => {
+        const chosenCollege = e.target.value;
+        const group = getCollegesGrouped().find(g => g.college === chosenCollege);
+        if (!group || !group.depts.length) return;
+        const firstDept = group.depts[0];
+        applyDeptAndPreset(firstDept.id, state.year, true);
+        showToast(`${chosenCollege} · ${firstDept.name}(으)로 전환했습니다.`);
+      });
+
       document.getElementById('dept-select').addEventListener('change', e => {
         applyDeptAndPreset(e.target.value, state.year);
       });
@@ -4205,7 +5037,37 @@ ${buildSmartFallbackReply(q)}`
       });
       document.getElementById('btn-double-major').addEventListener('click', () => {
         state.majorMode = 'double'; renderAll();
-        showToast(`[${getDept().name}] 다전공 졸업 기준으로 전환했습니다.`);
+        showToast(`다전공 모드 활성화 (${getDept().name} + ${getSecondDept().name})`);
+      });
+      document.getElementById('btn-minor-major')?.addEventListener('click', () => {
+        state.majorMode = 'minor'; renderAll();
+        showToast(`부전공 모드 활성화 (${getDept().name} + ${getSecondDept().name} 21학점)`);
+      });
+      document.getElementById('second-dept-select')?.addEventListener('change', e => {
+        state.secondDeptId = e.target.value;
+        state.completedSecond.clear();
+        state.secondGates = { eng: false, capstone: false };
+        renderAll();
+        showToast(`제2전공을 '${getSecondDept().name}'(으)로 변경했습니다.`);
+      });
+      document.getElementById('chk-second-eng')?.addEventListener('change', e => {
+        state.secondGates.eng = e.target.checked; renderAll();
+      });
+      document.getElementById('chk-second-capstone')?.addEventListener('change', e => {
+        state.secondGates.capstone = e.target.checked; renderAll();
+      });
+      document.getElementById('btn-switch-minor-sim')?.addEventListener('click', () => {
+        state.majorMode = state.majorMode === 'double' ? 'minor' : 'double';
+        renderAll();
+        showToast(state.majorMode === 'minor' ? '부전공 전환 시뮬레이션 적용 (원전공 단일기준 복원, 2전공 21학점)' : '다전공(복수전공) 모드로 전환했습니다.');
+      });
+      document.getElementById('sm-course-grid')?.addEventListener('click', e => {
+        const btn = e.target.closest('.sm-course-btn');
+        if (!btn) return;
+        const code = btn.dataset.smCode;
+        if (state.completedSecond.has(code)) state.completedSecond.delete(code);
+        else state.completedSecond.add(code);
+        renderAll();
       });
 
       // Gates
@@ -4529,7 +5391,7 @@ ${buildSmartFallbackReply(q)}`
           active_department: dept.name,
           year_level: state.year,
           major_mode: state.majorMode,
-          graduation_rules: dept.rules[state.majorMode],
+          graduation_rules: getPrimaryRules(dept),
           completed_courses: Array.from(state.completed),
           kum_mileage: state.kum,
           wein_gates: state.gates,
@@ -4570,31 +5432,60 @@ ${buildSmartFallbackReply(q)}`
       let draftYear = 1;
       let draftMode = 'single';
 
-      function syncLoginModalUI() {
+      function refreshLoginDeptDropdowns(preferredDeptId = null) {
+        const admitVal = document.getElementById('login-admit')?.value || '26학번';
+        const loginCollege = document.getElementById('login-college');
         const loginDept = document.getElementById('login-dept');
-        loginDept.innerHTML = Object.values(DEPARTMENTS).map(d =>
-          `<option value="${d.id}" ${d.id === state.deptId ? 'selected' : ''}>${d.name} (${d.college})</option>`
-        ).join('');
+        if (!loginCollege || !loginDept) return;
+        const targetId = migrateDeptForCohort(preferredDeptId || loginDept.value || state.deptId, admitVal);
+        const targetDept = DEPARTMENTS[targetId] || getDept();
+        loginCollege.innerHTML = buildCollegeOptionsHtml(targetDept.college, admitVal);
+        loginDept.innerHTML = buildDeptOptionsForCollegeHtml(targetDept.college, targetDept.id, admitVal);
+        const groups = getCollegesGrouped(null, admitVal);
+        const totalCnt = groups.reduce((s, g) => s + g.depts.length, 0);
+        const noteEl = document.getElementById('login-dept-count-note');
+        if (noteEl) {
+          noteEl.textContent = `${admitVal} 기준 ${groups.length}개 단과대학 · ${totalCnt}개 공식 학과 (학제개편 명칭·신설/폐지 자동 반영)`;
+        }
+      }
+
+      function syncLoginModalUI() {
         document.getElementById('login-name').value = state.userProfile.name;
         document.getElementById('login-admit').value = state.userProfile.admitYear;
         document.getElementById('login-college-free').value = state.userProfile.collegeFreeName || '공과대학자유전공학부';
         draftOrigin = state.userProfile.origin;
         draftYear = state.year;
         draftMode = state.majorMode;
+        refreshLoginDeptDropdowns(state.deptId);
         document.getElementById('btn-dismiss-login').classList.toggle('hidden', !state.loggedIn);
         updateLoginButtons();
       }
 
       function updateLoginButtons() {
-        const isFree = draftOrigin === 'ku_free' || draftOrigin === 'college_free';
-        document.getElementById('college-free-subwrap').classList.toggle('hidden', draftOrigin !== 'college_free');
+        const admitVal = document.getElementById('login-admit')?.value || '26학번';
+        const allowFreeMajor = admitVal === '26학번' || admitVal === '25학번';
+        if (!allowFreeMajor && (draftOrigin === 'ku_free' || draftOrigin === 'college_free')) {
+          draftOrigin = 'regular';
+        }
+        const freeNote = document.getElementById('login-free-major-note');
+        if (freeNote) freeNote.classList.toggle('hidden', allowFreeMajor);
+        const isFree = allowFreeMajor && (draftOrigin === 'ku_free' || draftOrigin === 'college_free');
+        document.getElementById('college-free-subwrap').classList.toggle('hidden', !allowFreeMajor || draftOrigin !== 'college_free');
         document.getElementById('login-dept-label').textContent =
           isFree ? '2학년 진입 희망 학과 선택' : '현재 소속 학과 선택';
         document.querySelectorAll('.login-origin-btn').forEach(b => {
-          const active = b.dataset.origin === draftOrigin;
-          b.className = active
-            ? 'login-origin-btn px-3 py-2 rounded-xl border-2 font-bold text-left transition border-[#036B3F] bg-emerald-50/60 ku-text'
-            : 'login-origin-btn px-3 py-2 rounded-xl border-2 font-bold text-left transition border-slate-200 bg-white text-slate-700 hover:border-slate-300';
+          const isFreeBtn = b.dataset.origin === 'ku_free' || b.dataset.origin === 'college_free';
+          const isDisabled = !allowFreeMajor && isFreeBtn;
+          b.disabled = isDisabled;
+          b.title = isDisabled ? '자유전공학부는 25학번부터 신설되었습니다.' : '';
+          const active = !isDisabled && b.dataset.origin === draftOrigin;
+          if (isDisabled) {
+            b.className = 'login-origin-btn px-3 py-2 rounded-xl border-2 font-bold text-left transition border-slate-200 bg-slate-100 text-slate-400 opacity-50 cursor-not-allowed';
+          } else {
+            b.className = active
+              ? 'login-origin-btn px-3 py-2 rounded-xl border-2 font-bold text-left transition border-[#036B3F] bg-emerald-50/60 ku-text'
+              : 'login-origin-btn px-3 py-2 rounded-xl border-2 font-bold text-left transition border-slate-200 bg-white text-slate-700 hover:border-slate-300';
+          }
         });
         document.querySelectorAll('.login-year-btn').forEach(b => {
           const active = Number(b.dataset.lyear) === draftYear;
@@ -4610,9 +5501,44 @@ ${buildSmartFallbackReply(q)}`
         });
       }
 
+      document.getElementById('login-college')?.addEventListener('change', e => {
+        const admitVal = document.getElementById('login-admit')?.value || '26학번';
+        const loginDept = document.getElementById('login-dept');
+        if (!loginDept) return;
+        const group = getCollegesGrouped(null, admitVal).find(g => g.college === e.target.value);
+        const firstId = group && group.depts[0] ? group.depts[0].id : state.deptId;
+        loginDept.innerHTML = buildDeptOptionsForCollegeHtml(e.target.value, firstId, admitVal);
+      });
+
+      document.getElementById('login-college-free')?.addEventListener('change', e => {
+        const freeMap = {
+          '공과대학자유전공학부': '공과대학',
+          '문과대학자유전공학부': '문과대학',
+          '이과대학자유전공학부': '이과대학',
+          '사회과학대학자유전공학부': '사회과학대학',
+          '융합과학기술원자유전공학부': 'KU융합과학기술원',
+          '생명과학대학자유전공학부': '상허생명과학대학'
+        };
+        const mappedCol = freeMap[e.target.value];
+        const loginCollege = document.getElementById('login-college');
+        const loginDept = document.getElementById('login-dept');
+        if (mappedCol && loginCollege && loginDept) {
+          loginCollege.value = mappedCol;
+          const group = getCollegesGrouped().find(g => g.college === mappedCol);
+          if (group && group.depts[0]) {
+            loginDept.innerHTML = buildDeptOptionsForCollegeHtml(mappedCol, group.depts[0].id);
+          }
+        }
+      });
+
+      document.getElementById('login-admit')?.addEventListener('change', () => {
+        updateLoginButtons();
+        refreshLoginDeptDropdowns();
+      });
+
       document.getElementById('login-origin-group').addEventListener('click', e => {
         const btn = e.target.closest('.login-origin-btn');
-        if (!btn) return;
+        if (!btn || btn.disabled) return;
         draftOrigin = btn.dataset.origin;
         if (draftOrigin === 'ku_free' || draftOrigin === 'college_free') draftYear = 1;
         updateLoginButtons();
@@ -4663,7 +5589,106 @@ ${buildSmartFallbackReply(q)}`
       });
 
       document.getElementById('btn-open-login').addEventListener('click', () => {
-        // =========================================================================
+  
+      syncLoginModalUI();
+        document.getElementById('login-overlay').classList.remove('hidden');
+        lucide.createIcons();
+      });
+
+      document.getElementById('btn-dismiss-login').addEventListener('click', () => {
+        document.getElementById('login-overlay').classList.add('hidden');
+      });
+
+      // Compare A vs B listeners
+      document.getElementById('compare-dept-a').addEventListener('change', e => {
+        state.compareDeptA = e.target.value; renderCompareTab(); lucide.createIcons();
+      });
+      document.getElementById('compare-dept-b').addEventListener('change', e => {
+        state.compareDeptB = e.target.value; renderCompareTab(); lucide.createIcons();
+      });
+      document.getElementById('compare-cards-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-switch-compare-dept]');
+        if (!btn) return;
+        const targetDept = btn.dataset.switchCompareDept;
+        state.activeTab = 'graduation';
+        applyDeptAndPreset(targetDept, state.year, true);
+        showToast(`[${DEPARTMENTS[targetDept].name}] 대시보드로 전환했습니다.`);
+      });
+
+      // Transcript Auto-Input Modal listeners
+      const transModal = document.getElementById('transcript-modal');
+      const transInput = document.getElementById('transcript-input');
+      const transResult = document.getElementById('transcript-result-box');
+
+      document.getElementById('btn-open-transcript').addEventListener('click', () => {
+        transResult.classList.add('hidden');
+        transModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-transcript').addEventListener('click', () => transModal.classList.add('hidden'));
+      document.getElementById('btn-cancel-transcript').addEventListener('click', () => transModal.classList.add('hidden'));
+      transModal.addEventListener('click', e => { if (e.target === transModal) transModal.classList.add('hidden'); });
+
+      document.getElementById('btn-sample-transcript').addEventListener('click', () => {
+        const dept = getDept();
+        const sampleLines = dept.courses.filter(c => c.year <= 3 && c.credits <= 4).slice(0, 6).map(c =>
+          `2026-2 | ${c.category} | ${c.code} ${c.name} | ${c.credits}학점 | A0`
+        );
+        transInput.value = sampleLines.join('\n');
+        transResult.classList.add('hidden');
+        showToast(`${dept.name} 샘플 취득학점확인원을 불러왔습니다.`);
+      });
+
+      document.getElementById('btn-parse-transcript').addEventListener('click', () => {
+        if (!transInput.value.trim()) { showToast('취득학점확인원 텍스트를 입력하거나 샘플을 불러오세요.'); return; }
+        const { matched, newlyAdded } = applyTranscriptText(transInput.value);
+        if (matched.length) {
+          const extraNote = newlyAdded.length ? ` <span class="text-[#036B3F] font-bold">(목록 외 ${newlyAdded.length}개 과목 자동 신규 등록!)</span>` : '';
+          transResult.innerHTML = `<strong>총 ${matched.length}개 과목 100% 자동 인식 완료!</strong>${extraNote}<br/><div class="mt-1 leading-relaxed">${matched.join(' · ')}</div>`;
+          transResult.classList.remove('hidden');
+          renderAll();
+          showToast(`취득학점확인원에서 총 ${matched.length}개 과목을 자동 반영했습니다!`);
+        } else {
+          transResult.innerHTML = '인식 가능한 과목 형식을 찾지 못했습니다. 건국대 종합정보시스템 수강내역/취득학점확인원을 그대로 복사해 붙여넣어 보세요.';
+          transResult.classList.remove('hidden');
+        }
+      });
+
+
+      // GPA / Semester Simulator & Print / Reset / PNG Export Listeners
+      document.getElementById('sim-semester-select').addEventListener('change', e => {
+        state.gpaSim.semester = Number(e.target.value); renderAll();
+      });
+      document.getElementById('gpa-current-input').addEventListener('input', e => {
+        state.gpaSim.currentGpa = Math.min(4.5, Math.max(0, Number(e.target.value))); renderAll();
+      });
+      document.getElementById('gpa-target-input').addEventListener('input', e => {
+        state.gpaSim.targetGpa = Math.min(4.5, Math.max(0, Number(e.target.value))); renderAll();
+      });
+      document.getElementById('gpa-prev-credits-input').addEventListener('input', e => {
+        state.gpaSim.prevCredits = Math.min(24, Math.max(0, Number(e.target.value))); renderAll();
+      });
+      document.getElementById('btn-print-report').addEventListener('click', () => {
+        window.print();
+      });
+      document.getElementById('btn-reset-storage').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+        state.exemptions = { foreignLangWaived: false, foreignLangLabel: '', volunteerWaived: false, exchangeEngCount: 0, engExemptDept: false };
+        state.gpaSim = { semester: 2, currentGpa: 3.75, targetGpa: 4.00, prevCredits: 18 };
+        applyDeptAndPreset('ee', 1, true);
+        showToast('저장된 데이터를 초기 데모 상태로 되돌렸습니다.');
+      });
+      document.getElementById('btn-export-tt-png').addEventListener('click', exportTimetablePng);
+
+      // Restore saved state from LocalStorage if available, otherwise load default EE 1st year preset
+      const restored = loadStateFromStorage();
+      if (restored) {
+        if (state.loggedIn) document.getElementById('login-overlay').classList.add('hidden');
+  
+      renderAll();
+      } else {
+        applyDeptAndPreset('ee', 1, true);
+      }
+      // =========================================================================
       // COMMUNITY FEEDBACK & BUG REPORT MODAL (Everytime / GitHub Issues)
       // =========================================================================
       let fbType = '버그 제보';
@@ -4899,104 +5924,7 @@ ${buildSmartFallbackReply(q)}`
       });
 
 
-      syncLoginModalUI();
-        document.getElementById('login-overlay').classList.remove('hidden');
-        lucide.createIcons();
-      });
 
-      document.getElementById('btn-dismiss-login').addEventListener('click', () => {
-        document.getElementById('login-overlay').classList.add('hidden');
-      });
-
-      // Compare A vs B listeners
-      document.getElementById('compare-dept-a').addEventListener('change', e => {
-        state.compareDeptA = e.target.value; renderCompareTab(); lucide.createIcons();
-      });
-      document.getElementById('compare-dept-b').addEventListener('change', e => {
-        state.compareDeptB = e.target.value; renderCompareTab(); lucide.createIcons();
-      });
-      document.getElementById('compare-cards-grid').addEventListener('click', e => {
-        const btn = e.target.closest('[data-switch-compare-dept]');
-        if (!btn) return;
-        const targetDept = btn.dataset.switchCompareDept;
-        state.activeTab = 'graduation';
-        applyDeptAndPreset(targetDept, state.year, true);
-        showToast(`[${DEPARTMENTS[targetDept].name}] 대시보드로 전환했습니다.`);
-      });
-
-      // Transcript Auto-Input Modal listeners
-      const transModal = document.getElementById('transcript-modal');
-      const transInput = document.getElementById('transcript-input');
-      const transResult = document.getElementById('transcript-result-box');
-
-      document.getElementById('btn-open-transcript').addEventListener('click', () => {
-        transResult.classList.add('hidden');
-        transModal.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-transcript').addEventListener('click', () => transModal.classList.add('hidden'));
-      document.getElementById('btn-cancel-transcript').addEventListener('click', () => transModal.classList.add('hidden'));
-      transModal.addEventListener('click', e => { if (e.target === transModal) transModal.classList.add('hidden'); });
-
-      document.getElementById('btn-sample-transcript').addEventListener('click', () => {
-        const dept = getDept();
-        const sampleLines = dept.courses.filter(c => c.year <= 3 && c.credits <= 4).slice(0, 6).map(c =>
-          `2026-2 | ${c.category} | ${c.code} ${c.name} | ${c.credits}학점 | A0`
-        );
-        transInput.value = sampleLines.join('\n');
-        transResult.classList.add('hidden');
-        showToast(`${dept.name} 샘플 취득학점확인원을 불러왔습니다.`);
-      });
-
-      document.getElementById('btn-parse-transcript').addEventListener('click', () => {
-        if (!transInput.value.trim()) { showToast('취득학점확인원 텍스트를 입력하거나 샘플을 불러오세요.'); return; }
-        const { matched, newlyAdded } = applyTranscriptText(transInput.value);
-        if (matched.length) {
-          const extraNote = newlyAdded.length ? ` <span class="text-[#036B3F] font-bold">(목록 외 ${newlyAdded.length}개 과목 자동 신규 등록!)</span>` : '';
-          transResult.innerHTML = `<strong>총 ${matched.length}개 과목 100% 자동 인식 완료!</strong>${extraNote}<br/><div class="mt-1 leading-relaxed">${matched.join(' · ')}</div>`;
-          transResult.classList.remove('hidden');
-          renderAll();
-          showToast(`취득학점확인원에서 총 ${matched.length}개 과목을 자동 반영했습니다!`);
-        } else {
-          transResult.innerHTML = '인식 가능한 과목 형식을 찾지 못했습니다. 건국대 종합정보시스템 수강내역/취득학점확인원을 그대로 복사해 붙여넣어 보세요.';
-          transResult.classList.remove('hidden');
-        }
-      });
-
-
-      // GPA / Semester Simulator & Print / Reset / PNG Export Listeners
-      document.getElementById('sim-semester-select').addEventListener('change', e => {
-        state.gpaSim.semester = Number(e.target.value); renderAll();
-      });
-      document.getElementById('gpa-current-input').addEventListener('input', e => {
-        state.gpaSim.currentGpa = Math.min(4.5, Math.max(0, Number(e.target.value))); renderAll();
-      });
-      document.getElementById('gpa-target-input').addEventListener('input', e => {
-        state.gpaSim.targetGpa = Math.min(4.5, Math.max(0, Number(e.target.value))); renderAll();
-      });
-      document.getElementById('gpa-prev-credits-input').addEventListener('input', e => {
-        state.gpaSim.prevCredits = Math.min(24, Math.max(0, Number(e.target.value))); renderAll();
-      });
-      document.getElementById('btn-print-report').addEventListener('click', () => {
-        window.print();
-      });
-      document.getElementById('btn-reset-storage').addEventListener('click', () => {
-        try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
-        state.exemptions = { foreignLangWaived: false, foreignLangLabel: '', volunteerWaived: false, exchangeEngCount: 0, engExemptDept: false };
-        state.gpaSim = { semester: 2, currentGpa: 3.75, targetGpa: 4.00, prevCredits: 18 };
-        applyDeptAndPreset('ee', 1, true);
-        showToast('저장된 데이터를 초기 데모 상태로 되돌렸습니다.');
-      });
-      document.getElementById('btn-export-tt-png').addEventListener('click', exportTimetablePng);
-
-      // Restore saved state from LocalStorage if available, otherwise load default EE 1st year preset
-      const restored = loadStateFromStorage();
-      if (restored) {
-        if (state.loggedIn) document.getElementById('login-overlay').classList.add('hidden');
-  
-      renderAll();
-      } else {
-        applyDeptAndPreset('ee', 1, true);
-      }
       syncLoginModalUI();
       lucide.createIcons();
     });
