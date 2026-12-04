@@ -1414,7 +1414,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v3.0</span></h3>
+          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v3.1</span></h3>
           <p class="text-xs text-slate-500 mt-0.5">종합정보시스템 취득학점확인원 텍스트를 붙여넣으면 이수 과목과 영어강의를 자동 체크합니다.</p>
         </div>
         <button id="btn-close-transcript" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
@@ -6233,10 +6233,13 @@
       });
 
       // Also glue split code lines like "BK SA" + "\n" + "39797(글)" into one line
-      const gluedBody = normBody.replace(/\b(B(?:[ \t]*[A-Z]){3})[ \t]*\n[ \t]*(\d(?:[ \t]*\d){3,4})(?:[ \t]*\(([^)\n]{1,10})\))?/g, (_, pfx, num, tag) => {
-        const compact = pfx.replace(/\s+/g, '') + num.replace(/\s+/g, '');
-        return tag ? `${compact}(${tag.replace(/\s+/g, '')})` : compact;
-      });
+      const gluedBody = normBody
+        .replace(/\b(B(?:[ \t]*[A-Z]){3})[ \t]*\n[ \t]*(\d(?:[ \t]*\d){3,4})(?:[ \t]*\(([^)\n]{1,10})\))?/g, (_, pfx, num, tag) => {
+          const compact = pfx.replace(/\s+/g, '') + num.replace(/\s+/g, '');
+          return tag ? `${compact}(${tag.replace(/\s+/g, '')})` : compact;
+        })
+        .replace(/(^|\n)[ \t]*(\d{2}\/[12])[ \t]*\n[ \t]*([1-9])(?=[ \t]*(?:\n|$))/g, '$1$2 $3')
+        .replace(/(^|\n)[ \t]*([ABCD])[ \t]*\n[ \t]*([+0-])(?=[ \t]*(?:\n|$))/g, '$1$2$3');
       const tokens = gluedBody.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const SECTION_SET = new Set(['일선', '기교', '심교', '반교', '지교', '지필', '전필', '전선', '교직']);
       const GRADE_RE = /^(?:[ABCD]\s*[+0-]?|P|F|NP)$/;
@@ -6318,6 +6321,10 @@
               if (j < flatLines.length && GRADE_RE.test(flatLines[j])) {
                 grade = flatLines[j].replace(/\s+/g, '');
                 j++;
+                if (/^[ABCD]$/.test(grade) && j < flatLines.length && /^[+0-]$/.test(flatLines[j])) {
+                  grade += flatLines[j];
+                  j++;
+                }
               }
             }
             break;
@@ -8633,10 +8640,29 @@ ${buildSmartFallbackReply(q)}`
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
             const content = await page.getTextContent();
+            let curStr = '';
+            let prevY = null;
+            let prevEndX = null;
             content.items.forEach(it => {
-              const str = (it.str || '').trim();
-              if (str) allLines.push(str);
+              const raw = it.str || '';
+              if (!raw.trim()) return;
+              const tr = it.transform || [1, 0, 0, 1, 0, 0];
+              const x = tr[4];
+              const y = tr[5];
+              const w = Number(it.width) || (raw.length * 5);
+              const sameLine = prevY !== null && Math.abs(y - prevY) <= 2.5;
+              const dx = prevEndX !== null ? (x - prevEndX) : 999;
+              if (sameLine && dx >= -3 && dx <= 6) {
+                curStr += (dx > 2 && !curStr.endsWith(' ') && !raw.startsWith(' ') ? ' ' : '') + raw.trim();
+                prevEndX = x + w;
+              } else {
+                if (curStr.trim()) allLines.push(curStr.trim());
+                curStr = raw.trim();
+                prevY = y;
+                prevEndX = x + w;
+              }
             });
+            if (curStr.trim()) allLines.push(curStr.trim());
           }
           const extractedText = allLines.join('\n');
           document.getElementById('transcript-input').value = extractedText;
