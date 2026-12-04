@@ -710,7 +710,7 @@
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">현재 누적 평점</label>
-                <input id="gpa-current-input" type="number" step="0.05" min="0" max="4.5" value="3.75" class="w-full text-xs font-extrabold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#036B3F]" />
+                <input id="gpa-current-input" type="number" step="0.01" min="0" max="4.5" value="3.75" class="w-full text-xs font-extrabold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#036B3F]" />
               </div>
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 mb-1">목표 졸업 평점</label>
@@ -1414,7 +1414,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v2.9</span></h3>
+          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v3.0</span></h3>
           <p class="text-xs text-slate-500 mt-0.5">종합정보시스템 취득학점확인원 텍스트를 붙여넣으면 이수 과목과 영어강의를 자동 체크합니다.</p>
         </div>
         <button id="btn-close-transcript" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
@@ -3890,6 +3890,8 @@
         pdfRegSems: 0,
         pdfEarnedCredits: 0,
         pdfInProgressCredits: 0,
+        pdfGpaCredits: 0,
+        pdfAutoGpa: false,
         pdfSemCredits: {}
       },
       customCourses: [],
@@ -5106,11 +5108,18 @@
           const creditBreakdown = progC > 0
             ? `기취득 ${earnedC}학점 + 수강중 ${progC}학점 (합계 ${earnedC + progC}학점)`
             : `기취득 ${earnedC || creditInfo.total}학점`;
+          const gpaCr = Number(state.gpaSim.pdfGpaCredits) || 0;
+          const gpaAutoNote = state.gpaSim.pdfAutoGpa && gpaCr > 0
+            ? ` · 누적 평점 <strong>${(Number(state.gpaSim.currentGpa) || 0).toFixed(2)} / 4.50</strong> (평점산출 ${gpaCr}학점, P/NP 제외 자동 계산)`
+            : '';
+          const subNote = state.gpaSim.pdfAutoGpa && gpaCr > 0
+            ? 'PDF의 과목별 성적 등급(A+~F, P/NP 제외)으로 현재 누적 평점·잔여 학점·장학금 기준이 모두 자동 계산되었습니다. (필요시 직접 수정 가능)'
+            : '현재 누적 평점을 입력하시면 목표 졸업 평점과 장학금 기준이 즉시 계산됩니다.';
           simBanner.innerHTML = `
             <div>
               <span class="font-extrabold text-[#036B3F]">[PDF 자동 연동 완료]</span>
-              <span class="font-semibold ml-1">${regText}${creditBreakdown} · 직전학기 ${state.gpaSim.prevCredits}학점 자동 반영</span>
-              <div class="text-[11px] text-slate-600 mt-0.5">취득학점확인원에는 평점(GPA)이 표기되지 않아 <strong>현재 누적 평점</strong>만 직접 입력하시면 목표 졸업 평점과 장학금 기준이 즉시 계산됩니다.</div>
+              <span class="font-semibold ml-1">${regText}${creditBreakdown}${gpaAutoNote} · 직전학기 ${state.gpaSim.prevCredits}학점</span>
+              <div class="text-[11px] text-slate-600 mt-0.5">${subNote}</div>
             </div>
           `;
           simBanner.classList.remove('hidden');
@@ -5166,15 +5175,21 @@
       if (remCredits <= 0) {
         gpaBox.innerHTML = `<span class="font-bold ku-text">잔여 학점이 없습니다.</span> 현재 누적 평점 <strong>${curGpa.toFixed(2)} / 4.50</strong>이 최종 졸업 평점입니다.`;
       } else {
-        const earnedForGpa = Math.max(15, creditInfo.total);
-        const totalForGpa = earnedForGpa + remCredits;
-        const reqAvg = ((tgtGpa * totalForGpa) - (curGpa * earnedForGpa)) / remCredits;
+        const earnedForGpa = (state.gpaSim && state.gpaSim.pdfAutoGpa && Number(state.gpaSim.pdfGpaCredits) > 0)
+          ? Number(state.gpaSim.pdfGpaCredits)
+          : Math.max(15, creditInfo.total);
+        const remainingForGpa = (state.gpaSim && state.gpaSim.pdfAutoGpa && Number(state.gpaSim.pdfInProgressCredits) > 0)
+          ? (remCredits + Number(state.gpaSim.pdfInProgressCredits))
+          : remCredits;
+        const totalForGpa = earnedForGpa + remainingForGpa;
+        const reqAvg = ((tgtGpa * totalForGpa) - (curGpa * earnedForGpa)) / remainingForGpa;
+        const remLabel = (remainingForGpa > remCredits) ? `${remainingForGpa}학점(이번 학기 수강중 포함)` : `${remCredits}학점`;
         if (reqAvg > 4.5) {
-          gpaBox.innerHTML = `❌ 목표 평점 <strong>${tgtGpa.toFixed(2)}</strong> 달성을 위해 남은 ${remCredits}학점 평균 <strong>${reqAvg.toFixed(2)}</strong>이 필요해 물리적 달성 불가(4.50 초과)입니다. 재수강 전략을 검토하세요.`;
+          gpaBox.innerHTML = `❌ 목표 평점 <strong>${tgtGpa.toFixed(2)}</strong> 달성을 위해 남은 ${remLabel} 평균 <strong>${reqAvg.toFixed(2)}</strong>이 필요해 물리적 달성 불가(4.50 초과)입니다. 재수강 전략을 검토하세요.`;
         } else if (reqAvg <= 0) {
           gpaBox.innerHTML = `✅ 이미 목표 평점(<strong>${tgtGpa.toFixed(2)}</strong>)을 여유롭게 달성한 상태입니다!`;
         } else {
-          gpaBox.innerHTML = `🎯 졸업 평점 <strong>${tgtGpa.toFixed(2)}</strong> 달성을 위해 남은 <strong>${remCredits}학점</strong>에서 평균 <strong class="ku-text text-sm">${reqAvg.toFixed(2)} / 4.50</strong> 이상 받으시면 됩니다.`;
+          gpaBox.innerHTML = `🎯 졸업 평점 <strong>${tgtGpa.toFixed(2)}</strong> 달성을 위해 남은 <strong>${remLabel}</strong>에서 평균 <strong class="ku-text text-sm">${reqAvg.toFixed(2)} / 4.50</strong> 이상 받으시면 됩니다.`;
         }
       }
 
@@ -6744,12 +6759,31 @@
           // Pick most recent completed semester's credits for 직전학기 이수학점 (scholarship checker)
           const completedKeys = Object.keys(semMap).filter(k => !semMap[k].inProgress && semMap[k].credits > 0).sort();
           const latestCompleted = completedKeys.length ? semMap[completedKeys[completedKeys.length - 1]] : null;
+          // Compute exact Konkuk 4.5 GPA from course grades (excluding P/NP/S/U and in-progress)
+          const GRADE_PTS = { 'A+': 4.5, 'A0': 4.0, 'A': 4.0, 'B+': 3.5, 'B0': 3.0, 'B': 3.0, 'C+': 2.5, 'C0': 2.0, 'C': 2.0, 'D+': 1.5, 'D0': 1.0, 'D': 1.0, 'F': 0.0 };
+          let gpaWeighted = 0;
+          let gpaCrSum = 0;
+          pdfCourses.forEach(item => {
+            const g = String(item.grade || '').replace(/\s+/g, '').toUpperCase();
+            if (Object.prototype.hasOwnProperty.call(GRADE_PTS, g)) {
+              const cr = Number(item.credits) || 0;
+              if (cr > 0) {
+                gpaWeighted += cr * GRADE_PTS[g];
+                gpaCrSum += cr;
+              }
+            }
+          });
           state.gpaSim.pdfSynced = true;
           state.gpaSim.pdfRegSems = regSems;
           state.gpaSim.pdfEarnedCredits = earnedSum;
           state.gpaSim.pdfInProgressCredits = inProgSum;
           state.gpaSim.pdfSemCredits = semMap;
           state.gpaSim.semester = maxTermForMaxYr;
+          if (gpaCrSum > 0) {
+            state.gpaSim.currentGpa = Math.round((gpaWeighted / gpaCrSum) * 100) / 100;
+            state.gpaSim.pdfGpaCredits = gpaCrSum;
+            state.gpaSim.pdfAutoGpa = true;
+          }
           if (latestCompleted) {
             state.gpaSim.prevCredits = latestCompleted.credits;
           }
@@ -8695,7 +8729,7 @@ ${buildSmartFallbackReply(q)}`
       document.getElementById('btn-reset-storage').addEventListener('click', () => {
         try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
         state.exemptions = { foreignLangWaived: false, foreignLangLabel: '', volunteerWaived: false, exchangeEngCount: 0, engExemptDept: false };
-        state.gpaSim = { semester: 2, currentGpa: 3.75, targetGpa: 4.00, prevCredits: 18, pdfSynced: false, pdfRegSems: 0, pdfEarnedCredits: 0, pdfInProgressCredits: 0, pdfSemCredits: {} };
+        state.gpaSim = { semester: 2, currentGpa: 3.75, targetGpa: 4.00, prevCredits: 18, pdfSynced: false, pdfRegSems: 0, pdfEarnedCredits: 0, pdfInProgressCredits: 0, pdfGpaCredits: 0, pdfAutoGpa: false, pdfSemCredits: {} };
         applyDeptAndPreset('ee', 1, true);
         showToast('저장된 데이터를 초기 데모 상태로 되돌렸습니다.');
       });
