@@ -35,127 +35,215 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-track { background: transparent; }
     @media print {
-      header, nav, #btn-chat-fab, #ai-chat-panel, #login-overlay, #parser-modal, #transcript-modal, #schema-modal, #toast, .no-print { display: none !important; }
+      .grad-sub-panel { display: block !important; }
+      header, nav, #btn-chat-fab, #ai-chat-panel, #login-overlay, #parser-modal, #transcript-modal, #schema-modal, #feedback-modal, #toast, .no-print { display: none !important; }
       body { background: #ffffff !important; }
       main { padding: 0 !important; max-width: 100% !important; }
       .shadow-sm, .shadow-lg { box-shadow: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen bg-[#FCFCFD] text-slate-900">
 
-  <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sm:sticky sm:top-0 z-30">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl ku-green text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-          KU
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">KU-Compass AI</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ku-soft ku-text">전 학과 확장형 · 1~4학년</span>
-          </div>
-          <p id="header-subtitle" class="hidden sm:block text-xs text-slate-500">KU자유전공학부 → 전기전자공학부 진입 &amp; 전 학년 학사·트랙·위인전 내비게이터</p>
-        </div>
+  <!-- Mobile Compact Top Bar (lg:hidden) -->
+  <div class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-mobile-sidebar" type="button" aria-label="메뉴 열기" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="w-7 h-7 rounded-lg ku-green text-white flex items-center justify-center font-black text-xs shrink-0">KU</div>
+        <span class="text-sm font-extrabold tracking-tight text-slate-900 truncate">KU-Compass AI</span>
       </div>
-
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto">
-        <!-- Department Switcher -->
-        <div class="flex items-center gap-1.5 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1.5 sm:py-1 flex-1 sm:flex-initial min-w-[180px]">
-          <i data-lucide="building-2" class="w-3.5 h-3.5 ku-text shrink-0"></i>
-          <select id="dept-select" aria-label="학과 선택" class="w-full bg-transparent text-xs font-extrabold ku-text focus:outline-none cursor-pointer pr-1 truncate"></select>
-        </div>
-
-        <!-- Add Custom Dept via AI Bulletin Parser -->
-        <button id="btn-open-parser" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg ku-green ku-green-hover text-white text-xs font-bold shadow-xs transition">
-          <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
-          <span>타 학과 요람 AI 추가</span>
-        </button>
-
-        <!-- Major Type Toggle -->
-        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs font-semibold">
-          <button id="btn-single-major" class="px-2.5 py-1 rounded-md transition bg-white text-slate-900 shadow-sm">단일전공</button>
-          <button id="btn-double-major" class="px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900">다전공</button>
-        </div>
-
-        <button id="btn-open-json" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
-          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
-          <span>요람 JSON</span>
-        </button>
-
-        <button id="btn-open-login" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-bold text-slate-700 transition">
-          <i data-lucide="user-circle-2" class="w-4 h-4 ku-text"></i>
-          <span id="header-user-pill">게스트 · 로그인</span>
-        </button>
-      </div>
+      <button id="btn-mobile-transcript" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg ku-green text-white text-[11px] font-bold">
+        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+        <span>확인원 입력</span>
+      </button>
     </div>
-
-    <!-- Grade Preset Strip -->
-    <div class="bg-slate-50 border-t border-slate-200">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar w-full sm:w-auto">
-          <span class="text-[11px] sm:text-xs font-bold text-slate-500 mr-0.5 shrink-0">프리셋:</span>
-          <button data-preset="1" class="preset-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition border">1학년 · KU자유전공(진입 준비)</button>
-          <button data-preset="2" class="preset-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition border">2학년 · 전공진입 완료</button>
-          <button data-preset="3" class="preset-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition border">3학년 · 핵심 트랙 심화</button>
-          <button data-preset="4" class="preset-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition border">4학년 · 졸업 파이널 점검</button>
-        </div>
-        <div id="preset-status-badge" class="hidden md:block text-xs font-medium text-slate-600 shrink-0"></div>
-      </div>
-    </div>
-
-  </header>
-
-  <!-- Sticky Main Navigation Tabs (compact on mobile!) -->
-  <div class="sticky top-0 sm:static z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs sm:shadow-none">
-    <nav class="max-w-7xl mx-auto px-2 sm:px-6 flex gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
-      <button data-tab="graduation" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-        <span>졸업요건 &amp; WE人인증</span>
-      </button>
-      <button data-tab="tracks" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="git-branch" class="w-4 h-4"></i>
-        <span>전공트랙 로드맵</span>
-      </button>
-      <button data-tab="timetable" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-        <span>AI 시간표 빌더</span>
-      </button>
-      <button data-tab="wein" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="radar" class="w-4 h-4"></i>
-        <span>위인전·공지·대외활동</span>
-        <span id="wein-count-badge" class="ml-1 text-[11px] px-1.5 py-0.5 rounded-full ku-soft ku-text">10</span>
-      </button>
-      <button data-tab="compare" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="scale" class="w-4 h-4"></i>
-        <span>전공 A vs B 비교</span>
-      </button>
+    <!-- Mobile 1-Line Quick Page Strip -->
+    <nav class="px-2 pb-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar text-[11px]">
+      <button type="button" data-tab="graduation" data-sub="overview" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-bold transition">졸업 요약</button>
+      <button type="button" data-tab="graduation" data-sub="courses" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">이수 과목</button>
+      <button type="button" data-tab="graduation" data-sub="exemption" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">어학·면제</button>
+      <button type="button" data-tab="graduation" data-sub="sim" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">8학기 시뮬</button>
+      <button type="button" data-tab="tracks" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">트랙</button>
+      <button type="button" data-tab="timetable" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">AI 시간표</button>
+      <button type="button" data-tab="wein" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">위인전</button>
+      <button type="button" data-tab="compare" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">전공비교</button>
     </nav>
   </div>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 pb-20 sm:py-5 flex-1 space-y-4 sm:space-y-5">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] hidden lg:hidden no-print"></div>
 
-    <!-- AI Contextual Coach Banner -->
-    <section class="rounded-2xl bg-gradient-to-r from-[#036B3F] to-[#0a4f36] text-white p-4 sm:p-5 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2 text-xs font-semibold text-emerald-200">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span id="coach-tag">AI 학사 코치 · Rule Engine 검증 완료</span>
+  <!-- Notion / Linear 2-Column Workspace Shell -->
+  <div class="min-h-screen flex">
+
+    <!-- Left Quiet Sidebar -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 lg:w-64 lg:sticky lg:top-0 lg:h-screen bg-[#F7F8FA] border-r border-slate-200/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out no-print">
+      <div class="flex flex-col flex-1 min-h-0 overflow-y-auto p-3.5 space-y-4">
+        <!-- Brand Row -->
+        <div class="flex items-center justify-between gap-2 px-1.5 pt-0.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl ku-green text-white flex items-center justify-center font-black text-sm shadow-xs shrink-0">KU</div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold tracking-tight text-slate-900 truncate">KU-Compass AI</div>
+              <div class="text-[10px] font-semibold text-slate-400 truncate">건국대 학사 워크스페이스</div>
+            </div>
           </div>
-          <p id="coach-headline" class="text-sm sm:text-base font-bold leading-snug"></p>
-          <p id="coach-subtext" class="text-xs text-emerald-100/90 leading-relaxed"></p>
+          <button id="btn-close-sidebar" type="button" aria-label="사이드바 닫기" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
-        <button id="btn-coach-action" class="shrink-0 px-4 py-2 rounded-xl bg-white text-[#036B3F] hover:bg-emerald-50 font-bold text-xs shadow-sm transition self-start sm:self-center">
-          추천 액션 바로가기 →
+
+        <!-- Compact Academic Context Controls -->
+        <div class="bg-white rounded-xl border border-slate-200/80 p-2.5 space-y-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1.5">
+            <i data-lucide="building-2" class="w-3.5 h-3.5 ku-text shrink-0"></i>
+            <select id="dept-select" aria-label="학과 선택" class="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer truncate"></select>
+          </div>
+          <div class="grid grid-cols-2 rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
+            <button id="btn-single-major" class="py-1 rounded-md transition bg-white text-slate-900 shadow-xs">단일전공</button>
+            <button id="btn-double-major" class="py-1 rounded-md transition text-slate-500 hover:text-slate-900">다전공</button>
+          </div>
+          <div class="pt-0.5">
+            <div class="text-[10px] font-bold text-slate-400 mb-1 px-0.5">학년 체험 프리셋</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button data-preset="1" class="preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">1학년</button>
+              <button data-preset="2" class="preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">2학년</button>
+              <button data-preset="3" class="preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">3학년</button>
+              <button data-preset="4" class="preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">4학년</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Grouped Navigation -->
+        <nav class="space-y-4">
+          <div class="space-y-0.5">
+            <div class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">학사 진단</div>
+            <button type="button" data-tab="graduation" data-sub="overview" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">졸업 대시보드</span>
+            </button>
+            <button type="button" data-tab="graduation" data-sub="courses" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">이수 과목 · 확인원 입력</span>
+            </button>
+            <button type="button" data-tab="graduation" data-sub="exemption" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">어학 · 영어강의 면제</span>
+            </button>
+            <button type="button" data-tab="graduation" data-sub="sim" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <i data-lucide="trending-up" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">8학기 · GPA 시뮬레이터</span>
+            </button>
+          </div>
+
+          <div class="space-y-0.5">
+            <div class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">설계 · 탐색</div>
+            <button type="button" data-tab="tracks" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <i data-lucide="git-branch" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">전공트랙 로드맵</span>
+            </button>
+            <button type="button" data-tab="timetable" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">AI 시간표 빌더</span>
+            </button>
+            <button type="button" data-tab="wein" class="tab-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="radar" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">위인전 · 비교과</span>
+              </span>
+              <span id="wein-count-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100/80 ku-text shrink-0">10</span>
+            </button>
+            <button type="button" data-tab="compare" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <i data-lucide="scale" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">전공 A vs B 비교</span>
+            </button>
+          </div>
+
+          <div class="space-y-0.5">
+            <div class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">요람 도구</div>
+            <button id="btn-open-parser" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 transition text-left">
+              <i data-lucide="file-plus-2" class="w-4 h-4 ku-text shrink-0"></i>
+              <span class="truncate">타 학과 요람 AI 추가</span>
+            </button>
+            <button id="btn-open-json" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 transition text-left">
+              <i data-lucide="code-2" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              <span class="truncate">요람 JSON 보기</span>
+            </button>
+            <button id="btn-open-feedback" type="button" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-emerald-50 hover:text-[#036B3F] transition text-left">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="message-square-warning" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                <span class="truncate">문의 · 버그 제보</span>
+              </span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 shrink-0">Beta</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Bottom Student Profile Card -->
+      <div class="p-3 border-t border-slate-200/80 bg-[#F7F8FA]">
+        <button id="btn-open-login" type="button" class="w-full flex items-center gap-2.5 p-2 rounded-xl bg-white border border-slate-200/80 hover:border-emerald-300 transition text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div class="w-8 h-8 rounded-full bg-emerald-50 ku-text flex items-center justify-center shrink-0">
+            <i data-lucide="user-circle-2" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="header-user-pill" class="text-xs font-bold text-slate-800 truncate">게스트 · 로그인</div>
+            <p id="header-subtitle" class="text-[10px] text-slate-400 truncate">KU자유전공학부 → 전기전자공학부</p>
+          </div>
         </button>
       </div>
-    </section>
+    </aside>
+
+    <!-- Right Calm Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Linear-Style Minimal Breadcrumb Header -->
+      <header class="bg-white border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+            <span id="workspace-group">학사 진단</span>
+            <span>/</span>
+            <span id="workspace-crumb" class="text-slate-600 font-semibold">졸업 대시보드</span>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap mt-0.5">
+            <h1 id="workspace-title" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">졸업요건 및 학점 현황</h1>
+            <span id="preset-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600"></span>
+          </div>
+        </div>
+        <div class="hidden sm:flex items-center gap-2">
+          <button id="btn-header-transcript" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ku-green ku-green-hover text-white text-xs font-bold shadow-xs transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            <span>취득학점확인원 자동 입력</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Canvas -->
+      <main class="max-w-5xl w-full mx-auto px-4 sm:px-8 pt-5 pb-24 flex-1 space-y-5">
+
+        <!-- Understated Notion-Style AI Academic Coach Callout -->
+        <section class="rounded-xl bg-white border border-slate-200/90 border-l-4 border-l-[#036B3F] px-4 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold ku-text">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="coach-tag">AI 학사 코치 · Rule Engine 검증 완료</span>
+              </div>
+              <p id="coach-headline" class="text-sm font-bold text-slate-900 leading-snug"></p>
+              <p id="coach-subtext" class="text-xs text-slate-500 leading-relaxed"></p>
+            </div>
+            <button id="btn-coach-action" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 ku-text font-bold text-xs transition self-start sm:self-center">
+              추천 액션 바로가기 →
+            </button>
+          </div>
+        </section>
 
     <!-- TAB 1: GRADUATION & WEIN -->
     <section id="tab-graduation" class="tab-panel space-y-5">
+      <div id="grad-view-overview" class="grad-sub-panel space-y-5">
       <!-- KPI Summary Row -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -317,6 +405,9 @@
         <div id="ge-area-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
 
+      </div><!-- /grad-view-overview -->
+
+      <div id="grad-view-exemption" class="grad-sub-panel hidden space-y-5">
       <!-- Language & Substitution Exemption Engine (공인어학성적·사회봉사·영어강의 대체/면제 판정기) -->
       <div id="exemption-engine-card" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -424,6 +515,9 @@
         </div>
       </div>
 
+      </div><!-- /grad-view-exemption -->
+
+      <div id="grad-view-overview-extra" class="grad-sub-panel space-y-5">
       <!-- Free-Major Entry Timeline & Readiness Widget (자유전공학부 전용, 학과 소속 시 자동 숨김) -->
       <div id="free-major-widget" class="bg-gradient-to-r from-emerald-50/90 to-teal-50/60 rounded-2xl p-5 border border-emerald-200 shadow-sm space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -462,6 +556,9 @@
         </div>
       </div>
 
+      </div><!-- /grad-view-overview-extra -->
+
+      <div id="grad-view-sim" class="grad-sub-panel hidden space-y-5">
       <!-- 8-Semester Graduation Simulator & GPA / Scholarship Calculator -->
       <div id="gpa-sim-card" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -522,6 +619,9 @@
         </div>
       </div>
 
+      </div><!-- /grad-view-sim -->
+
+      <div id="grad-view-courses" class="grad-sub-panel hidden space-y-5">
       <!-- Interactive Completed Courses Checklist -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -582,6 +682,7 @@
 
         <div id="completed-course-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
       </div>
+      </div><!-- /grad-view-courses -->
     </section>
 
     <!-- TAB 2: MAJOR TRACK ROADMAP -->
@@ -650,8 +751,11 @@
         <!-- Explicit Rule Controls -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100 text-xs">
           <div class="space-y-1.5">
-            <label class="font-bold text-slate-700">공강 희망 요일</label>
-            <div class="flex gap-1" id="free-day-buttons">
+            <label class="font-bold text-slate-700 flex items-center justify-between">
+              <span>공강 희망 요일 (최대 3일)</span>
+              <span id="free-day-count" class="text-[11px] font-bold ku-text">제한 없음</span>
+            </label>
+            <div class="flex gap-1 flex-wrap" id="free-day-buttons">
               <button data-day="NONE" class="free-day-btn px-2.5 py-1 rounded-lg border font-semibold">없음</button>
               <button data-day="월" class="free-day-btn px-2.5 py-1 rounded-lg border font-semibold">월</button>
               <button data-day="화" class="free-day-btn px-2.5 py-1 rounded-lg border font-semibold">화</button>
@@ -794,7 +898,9 @@
         <div id="compare-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </section>
-  </main>
+      </main>
+    </div><!-- /right workspace -->
+  </div><!-- /workspace shell -->
 
   <!-- Student Login / Profile Onboarding Overlay -->
   <div id="login-overlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
@@ -935,57 +1041,127 @@
   </div>
 
   <!-- Floating AI Academic & Career Chatbot -->
-  <button id="btn-chat-fab" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full ku-green ku-green-hover text-white shadow-xl flex items-center gap-1.5 sm:gap-2 text-xs font-extrabold transition hover:scale-105">
-    <i data-lucide="sparkles" class="w-4 h-4"></i>
-    <span>AI 학사 상담</span>
+  <button id="btn-chat-fab" type="button" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full ku-green ku-green-hover text-white shadow-xl flex items-center gap-1.5 sm:gap-2 text-xs font-extrabold transition hover:scale-105">
+    <i data-lucide="help-circle" class="w-4 h-4"></i>
+    <span>자주 묻는 질문</span>
   </button>
 
-  <div id="ai-chat-panel" class="fixed bottom-16 left-3 right-3 sm:left-auto sm:bottom-20 sm:right-5 z-40 hidden sm:w-full sm:max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden" style="height: 500px; max-height: 76vh;">
-    <!-- Chat Header -->
+  <div id="ai-chat-panel" class="fixed bottom-16 left-3 right-3 sm:left-auto sm:bottom-20 sm:right-5 z-40 hidden sm:w-full sm:max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden" style="height: 520px; max-height: 76vh;">
+    <!-- FAQ Header -->
     <div class="ku-green text-white px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <i data-lucide="sparkles" class="w-4 h-4 text-emerald-200 shrink-0"></i>
+        <i data-lucide="help-circle" class="w-4 h-4 text-emerald-200 shrink-0"></i>
         <div class="truncate">
-          <div class="text-xs font-extrabold">KU-Compass AI 학사·진로 코치</div>
-          <div id="chat-context-status" class="text-[10px] text-emerald-100 truncate">내 학사 상태 자동 연동됨</div>
+          <div class="text-xs font-extrabold">자주 묻는 질문 (FAQ)</div>
+          <div id="chat-context-status" class="text-[10px] text-emerald-100 truncate">건국대 학사 규정 &amp; 앱 사용 가이드</div>
         </div>
       </div>
-      <div class="flex items-center gap-1">
-        <button id="btn-toggle-apikey" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold transition" title="Gemini API 키 연동">API 키</button>
-        <button id="btn-close-chat" class="p-1 rounded-lg hover:bg-white/15 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <button id="btn-close-chat" type="button" class="p-1 rounded-lg hover:bg-white/15 transition" aria-label="닫기"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <!-- Search + Category Filter Pills -->
+    <div class="px-3.5 pt-3 pb-2 bg-white border-b border-slate-100 space-y-2">
+      <div class="relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+        <input id="faq-search-input" type="text" placeholder="궁금한 키워드 검색 (예: 토익, 확인원, 공강, 자유전공)" class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#036B3F]" />
+      </div>
+      <div id="faq-cat-pills" class="flex gap-1 overflow-x-auto no-scrollbar text-[11px]">
+        <button type="button" data-faq-cat="ALL" class="faq-cat-btn shrink-0 px-2.5 py-1 rounded-full font-bold ku-green text-white">전체</button>
+        <button type="button" data-faq-cat="앱 사용법" class="faq-cat-btn shrink-0 px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">앱 사용법</button>
+        <button type="button" data-faq-cat="어학·영어강의" class="faq-cat-btn shrink-0 px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">어학·영어강의</button>
+        <button type="button" data-faq-cat="자유전공·졸업요건" class="faq-cat-btn shrink-0 px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">자유전공·졸업요건</button>
       </div>
     </div>
 
-    <!-- Optional Gemini API Key Bar -->
-    <div id="chat-apikey-bar" class="hidden bg-slate-50 border-b border-slate-200 px-3 py-2 text-[11px] space-y-1.5">
-      <div class="flex items-center justify-between">
-        <span class="font-bold text-slate-700">Gemini API 키 연동 (선택 · 미입력 시 내장 AI 데모 작동)</span>
-        <span id="apikey-status-dot" class="text-[10px] font-bold text-slate-400">데모 모드</span>
-      </div>
-      <div class="flex gap-1.5">
-        <input id="gemini-apikey-input" type="password" placeholder="AIzaSy... (브라우저에만 저장)" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#036B3F]" />
-        <button id="btn-save-apikey" class="px-2.5 py-1 rounded-lg ku-green text-white font-bold text-[11px]">저장</button>
-      </div>
+    <!-- FAQ Accordion List -->
+    <div id="faq-list-container" class="flex-1 overflow-y-auto p-3 space-y-2 bg-slate-50/60 text-xs"></div>
+
+    <!-- Footer Direct Link to Feedback Modal -->
+    <div class="px-3.5 py-2.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+      <span class="text-slate-500 font-medium">원하는 답이 없나요?</span>
+      <button id="btn-faq-to-feedback" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 ku-text font-extrabold transition">문의 · 버그 제보하기 →</button>
     </div>
-
-    <!-- Messages -->
-    <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50/60 text-xs"></div>
-
-    <!-- Quick Questions -->
-    <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto">
-      <button data-q="내 현재 학점과 위인전 기준으로 이번 겨울방학에 뭐부터 해야 해?" class="chat-quick-btn shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 ku-text font-semibold text-[11px] transition">겨울방학 추천 액션</button>
-      <button data-q="졸업 전에 놓치기 쉬운 필수 관문이나 부족한 교양 영역 알려줘" class="chat-quick-btn shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 ku-text font-semibold text-[11px] transition">졸업 누락 위험 점검</button>
-      <button data-q="단일전공이랑 다전공 중 어떤 게 더 유리할까?" class="chat-quick-btn shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 ku-text font-semibold text-[11px] transition">단일 vs 다전공 조언</button>
-    </div>
-
-    <!-- Chat Input -->
-    <form id="chat-form" class="p-2.5 bg-white border-t border-slate-200 flex gap-1.5">
-      <input id="chat-input" type="text" placeholder="학사·전공트랙·위인전 무엇이든 물어보세요..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#036B3F]" />
-      <button type="submit" id="btn-chat-send" class="px-3.5 py-2 rounded-xl ku-green ku-green-hover text-white font-bold text-xs shrink-0">전송</button>
-    </form>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Community Feedback & Bug Report Modal (에브리타임 실사용자 피드백·버그 제보) -->
+  <div id="feedback-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full my-auto shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900">문의 · 버그 제보 &amp; 학과 추가 요청</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 ku-text">실사용자 피드백</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">발견한 오류나 빠진 학과·과목을 알려주시면 빠르게 반영해 드립니다.</p>
+        </div>
+        <button id="btn-close-feedback" type="button" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <label class="font-bold text-slate-700">제보 유형</label>
+          <div id="fb-type-group" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-fb-type="버그 제보" class="fb-type-btn px-3 py-2 rounded-xl border font-bold ku-green text-white border-[#036B3F] transition">버그 제보</button>
+            <button type="button" data-fb-type="학과·과목 추가 요청" class="fb-type-btn px-3 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">학과·과목 추가 요청</button>
+            <button type="button" data-fb-type="기능 개선 제안" class="fb-type-btn px-3 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">기능 개선 제안</button>
+            <button type="button" data-fb-type="사용 후기 (설문)" class="fb-type-btn px-3 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">사용 후기 (설문)</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span class="font-bold text-slate-700">현재 앱 만족도</span>
+          <div id="fb-stars" class="flex items-center gap-1">
+            <button type="button" data-star="1" class="fb-star text-lg leading-none text-amber-400 hover:scale-110 transition">★</button>
+            <button type="button" data-star="2" class="fb-star text-lg leading-none text-amber-400 hover:scale-110 transition">★</button>
+            <button type="button" data-star="3" class="fb-star text-lg leading-none text-amber-400 hover:scale-110 transition">★</button>
+            <button type="button" data-star="4" class="fb-star text-lg leading-none text-amber-400 hover:scale-110 transition">★</button>
+            <button type="button" data-star="5" class="fb-star text-lg leading-none text-amber-400 hover:scale-110 transition">★</button>
+            <span id="fb-star-label" class="ml-1.5 text-[11px] font-extrabold text-amber-600">5점</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="fb-title" class="font-bold text-slate-700">한 줄 요약</label>
+          <input id="fb-title" type="text" placeholder="예: 취득학점확인원에서 교양 과목 1개가 누락됨 / ○○학과 추가 요청" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#036B3F]" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="fb-body" class="font-bold text-slate-700">상세 내용</label>
+          <textarea id="fb-body" rows="4" placeholder="어떤 화면에서 어떤 문제가 생겼는지, 또는 추가되었으면 하는 기능을 편하게 적어주세요." class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#036B3F]"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="fb-contact" class="font-bold text-slate-700">닉네임/연락처 (선택)</label>
+            <input id="fb-contact" type="text" placeholder="에타 닉네임 또는 이메일" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#036B3F]" />
+          </div>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200/70 cursor-pointer self-end">
+            <input id="fb-include-env" type="checkbox" checked class="rounded text-[#036B3F] focus:ring-[#036B3F]" />
+            <span class="text-[11px] font-semibold text-slate-700">현재 학과·학년·기기 정보 자동 첨부</span>
+          </label>
+        </div>
+
+        <div id="fb-local-status" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-[11px]">
+          <span id="fb-local-count" class="font-semibold text-slate-600"></span>
+          <button id="btn-export-fb-json" type="button" class="font-bold ku-text hover:underline">기록 JSON 내보내기</button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-copy-feedback" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>내용 복사 (에타·메일용)</span>
+        </button>
+        <button id="btn-submit-github-issue" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ku-green ku-green-hover text-white text-xs font-extrabold shadow-xs transition">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>GitHub 이슈로 바로 제보 →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
     <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
     <span id="toast-msg"></span>
@@ -2251,6 +2427,7 @@
       },
       deptId: 'ee',
       activeTab: 'graduation',
+      activeGradSub: 'overview',
       year: 1,
       majorMode: 'single',
       selectedTrack: 'semi',
@@ -2261,7 +2438,7 @@
       kum: 30,
       gates: { kucca: false, practical: true, global: false, creative: false, english: false, internship: false, capstone: false },
       timetable: new Set(),
-      ttConstraints: { freeDay: 'NONE', maxCredits: 18, noFirst: false, includeEng: false },
+      ttConstraints: { freeDays: [], maxCredits: 18, noFirst: false, includeEng: false },
       plannedWein: new Set(),
       lastAiReason: '',
       compareDeptA: 'ee',
@@ -2754,14 +2931,10 @@
 
       document.querySelectorAll('.preset-btn').forEach(btn => {
         const y = Number(btn.dataset.preset);
-        if (y === 1) {
-          btn.textContent = freeFlag ? `1학년 · ${originLabel.replace('자유전공학부', '자전')}(진입 준비)` : `1학년 · ${dept.name} 신입생`;
-        } else if (y === 2) {
-          btn.textContent = freeFlag ? '2학년 · 전공진입 완료' : '2학년 · 전공기초·전필';
-        }
+        btn.textContent = y === 1 ? (freeFlag ? '1학년·자전' : '1학년') : (y === 2 ? '2학년' : (y === 3 ? '3학년' : '4학년'));
         btn.className = y === state.year
-          ? 'preset-btn px-3 py-1 rounded-full text-xs font-bold transition border ku-green text-white border-[#036B3F] shadow-xs'
-          : 'preset-btn px-3 py-1 rounded-full text-xs font-semibold transition border bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-[#036B3F]';
+          ? 'preset-btn px-2 py-1 rounded-md text-[11px] font-bold transition border ku-green text-white border-[#036B3F] truncate'
+          : 'preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-[#036B3F] truncate';
       });
       const yearDesc = {
         1: freeFlag ? `1학년 · ${originLabel} (${dept.name} 진입 예정)` : `1학년 · ${dept.name} (학과 소속)`,
@@ -2771,15 +2944,61 @@
       };
       document.getElementById('preset-status-badge').textContent = yearDesc[state.year];
 
+      const subKey = state.activeGradSub || 'overview';
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === state.activeTab;
-        btn.className = isActive
-          ? 'tab-btn px-4 py-2.5 text-sm font-bold border-b-2 ku-border ku-text transition whitespace-nowrap flex items-center gap-1.5'
-          : 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition whitespace-nowrap flex items-center gap-1.5';
+        const isGrad = btn.dataset.tab === 'graduation';
+        const isActive = isGrad
+          ? (state.activeTab === 'graduation' && (btn.dataset.sub || 'overview') === subKey)
+          : (btn.dataset.tab === state.activeTab);
+        const isWein = btn.dataset.tab === 'wein';
+        btn.className = (isWein
+          ? 'tab-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs transition text-left '
+          : 'tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition text-left ') +
+          (isActive
+            ? 'bg-emerald-50/90 ku-text font-bold'
+            : 'text-slate-600 font-semibold hover:bg-slate-200/60 hover:text-slate-900');
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isGrad = btn.dataset.tab === 'graduation';
+        const isActive = isGrad
+          ? (state.activeTab === 'graduation' && (btn.dataset.sub || 'overview') === subKey)
+          : (btn.dataset.tab === state.activeTab);
+        btn.className = 'mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg transition ' +
+          (isActive ? 'bg-emerald-50 ku-text font-extrabold' : 'text-slate-500 font-semibold hover:bg-slate-100');
       });
       document.querySelectorAll('.tab-panel').forEach(p => {
         p.classList.toggle('hidden', p.id !== `tab-${state.activeTab}`);
       });
+      if (state.activeTab === 'graduation') {
+        const ov = document.getElementById('grad-view-overview');
+        const ovEx = document.getElementById('grad-view-overview-extra');
+        const ex = document.getElementById('grad-view-exemption');
+        const sim = document.getElementById('grad-view-sim');
+        const crs = document.getElementById('grad-view-courses');
+        if (ov) ov.classList.toggle('hidden', subKey !== 'overview');
+        if (ovEx) ovEx.classList.toggle('hidden', subKey !== 'overview');
+        if (ex) ex.classList.toggle('hidden', subKey !== 'exemption');
+        if (sim) sim.classList.toggle('hidden', subKey !== 'sim');
+        if (crs) crs.classList.toggle('hidden', subKey !== 'courses');
+      }
+      const PAGE_META = {
+        'graduation:overview':  ['학사 진단', '졸업 대시보드', '졸업요건 및 학점 현황'],
+        'graduation:courses':   ['학사 진단', '이수 과목 · 확인원', '내 이수 과목 체크리스트 및 자동 입력'],
+        'graduation:exemption': ['학사 진단', '어학 · 영어강의 면제', '어학·영어강의·사회봉사 대체 판정기'],
+        'graduation:sim':       ['학사 진단', '8학기 · GPA 시뮬', '8학기 졸업 시뮬레이터 & GPA·장학금 체커'],
+        'tracks':               ['설계 · 탐색', '전공트랙 로드맵', '학년별 전공트랙 이수 로드맵'],
+        'timetable':            ['설계 · 탐색', 'AI 시간표 빌더', 'AI 자연어 시간표 & 선후수 조합 빌더'],
+        'wein':                 ['설계 · 탐색', '위인전 · 비교과', '위인전 비교과 · 학사 공지 · 대외활동 레이더'],
+        'compare':              ['설계 · 탐색', '전공 A vs B 비교', '건국대 전공 커리큘럼 · 졸업요건 비교']
+      };
+      const metaKey = state.activeTab === 'graduation' ? `graduation:${subKey}` : state.activeTab;
+      const meta = PAGE_META[metaKey] || ['학사 진단', '졸업 대시보드', '졸업요건 및 학점 현황'];
+      const gEl = document.getElementById('workspace-group');
+      const cEl = document.getElementById('workspace-crumb');
+      const tEl = document.getElementById('workspace-title');
+      if (gEl) gEl.textContent = meta[0];
+      if (cEl) cEl.textContent = meta[1];
+      if (tEl) tEl.textContent = meta[2];
     }
 
     function renderCoachBanner(creditInfo, gateInfo) {
@@ -3192,12 +3411,22 @@
         ${dept.quickPrompts.map(q => `<button data-prompt="${q.replace(/"/g, '&quot;')}" class="quick-prompt px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-[#036B3F] text-slate-700 font-medium transition">${q}</button>`).join('')}
       `;
 
+      if (!Array.isArray(state.ttConstraints.freeDays)) {
+        const legacy = state.ttConstraints.freeDay;
+        state.ttConstraints.freeDays = (legacy && legacy !== 'NONE') ? [legacy] : [];
+      }
+      const selectedFreeDays = state.ttConstraints.freeDays;
       document.querySelectorAll('.free-day-btn').forEach(btn => {
-        const active = btn.dataset.day === state.ttConstraints.freeDay;
+        const day = btn.dataset.day;
+        const active = day === 'NONE' ? selectedFreeDays.length === 0 : selectedFreeDays.includes(day);
         btn.className = active
           ? 'free-day-btn px-2.5 py-1 rounded-lg border font-bold ku-green text-white border-[#036B3F]'
           : 'free-day-btn px-2.5 py-1 rounded-lg border font-semibold bg-white text-slate-600 border-slate-200 hover:border-slate-300';
       });
+      const fdCountEl = document.getElementById('free-day-count');
+      if (fdCountEl) {
+        fdCountEl.textContent = selectedFreeDays.length ? `${selectedFreeDays.join('·')} (${selectedFreeDays.length}/3일)` : '제한 없음';
+      }
       document.getElementById('max-credit-slider').value = state.ttConstraints.maxCredits;
       document.getElementById('max-credit-display').textContent = `${state.ttConstraints.maxCredits}학점`;
       document.getElementById('chk-no-first').checked = state.ttConstraints.noFirst;
@@ -3628,85 +3857,7 @@
         `${state.userProfile.name} · ${dept.name} ${state.year}학년 · ${creditInfo.total}/${creditInfo.rules.total}학점 · KUM ${state.kum}`;
     }
 
-    function renderChatMessages() {
-      const box = document.getElementById('chat-messages');
-      if (!state.chatHistory.length) {
-        state.chatHistory.push({
-          role: 'ai',
-          text: `안녕하세요, ${state.userProfile.name}님! 현재 로그인하신 학사 상태(${getDept().name} ${state.year}학년, 이수학점, WE人역량인증, 위인전 공지)가 자동 연동되어 있습니다. 궁금한 점을 물어보세요!`
-        });
-      }
-      box.innerHTML = state.chatHistory.map(m => {
-        if (m.role === 'user') {
-          return `<div class="flex justify-end"><div class="max-w-[82%] px-3 py-2 rounded-2xl rounded-tr-sm ku-green text-white leading-relaxed">${m.text}</div></div>`;
-        }
-        return `<div class="flex justify-start"><div class="max-w-[88%] px-3 py-2 rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-slate-800 leading-relaxed whitespace-pre-line shadow-2xs">${m.text}</div></div>`;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function buildSmartFallbackReply(question) {
-      const dept = getDept();
-      const cInfo = computeCredits();
-      const gInfo = computeGates(cInfo);
-      const q = question.toLowerCase();
-
-      const missingPillars = [];
-      if (!state.gates.practical) missingPillars.push('실천적 사회인');
-      if (!state.gates.global) missingPillars.push('선도적 세계인');
-      if (!state.gates.creative) missingPillars.push('창의적 전문인');
-
-      if (q.includes('겨울') || q.includes('방학') || q.includes('뭐부터') || q.includes('위인전')) {
-        return `📌 [${dept.name} ${state.year}학년 겨울방학 TOP 3 추천]
-
-1. KUM 마일리지 확보 (현재 ${state.kum}/150마일): 위인전 '2026 동계 Junior Elite(최대 80점)' 또는 '동계 미래자동차부트캠프(90점)'를 신청하면 한 번에 마일리지 기준에 근접합니다.
-2. 교내 공모전 포트폴리오: 12월 24일 마감인 '생성형 AI 활용 사례 공모전(최우수상 50만원+디지털배지)' 출품을 추천합니다.
-3. 미이수 WE人 영역(${missingPillars.join(', ') || '모두 충족'})을 위인전 탭에서 계획에 추가해 두세요.`;
-      }
-      if (q.includes('토익') || q.includes('오픽') || q.includes('토스') || q.includes('텝스') || q.includes('면제') || q.includes('대체') || q.includes('영어강의')) {
-        return `🎓 [건국대 영어·어학 대체 및 면제 기준 (2026 요람 + 2027-1 확대)]
-
-1. 기초교양(대학영어1) 공인어학 면제 (가능!):
-• 현행(2026): TOEIC 800↑, TOEFL iBT 85↑, IELTS 6.0↑
-• 2027-1 확대 추가: TOEIC Speaking 130↑, OPIc IM2↑, New TEPS 310↑
-• 주의: 최근 2년 이내 성적표 제출(P 기재), 면제된 3학점은 타 기교/심교로 추가 이수 필수!
-
-2. 전공 영어강의 의무이수(학과별 2과목, 다전공 시 추가전공 +1과목):
-• 토익·오픽 등 공인어학시험으로 대체 불가 (학칙시행세칙 I 제2조의2)
-• 예외: 교환학생/학생교류 전공 영어강의 인정, 면제학과(국문·중문·철학·사학·건축·수의 등), 외국인전형, 청각장애 학생
-
-졸업요건 탭의 '어학·영어강의·사회봉사 대체 및 면제 판정기'에서 본인 점수를 바로 입력해 보세요!`;
-      }
-      if (q.includes('다전공') || q.includes('단일') || q.includes('복수')) {
-        const sElec = dept.rules.single['전선'];
-        const dElec = dept.rules.double['전선'];
-        return `⚖️ [${dept.name} 단일전공 vs 다전공 분석]
-
-• 단일전공: 전필 ${dept.rules.single['전필']} + 전선 ${sElec}학점 (전공 영어강의 2과목)
-• 다전공: 전선 부담이 ${dElec}학점으로 ${sElec - dElec}학점 줄어들고, 영어강의도 1과목으로 완화됩니다.
-• 대신 제2전공(약 36~40학점)을 채워야 하므로, 1~2학년 때 기초·심화교양을 빠르게 끝내두면 초과학기 없이 졸업 가능합니다. 상단 '전공 A vs B 비교' 탭에서 다른 학과와 나란히 비교해 보세요!`;
-      }
-      if (q.includes('누락') || q.includes('졸업') || q.includes('관문') || q.includes('교양')) {
-        const alerts = [];
-        if (!state.gates.kucca) alerts.push('• 핵심역량진단(KUCCA) 미참여');
-        if (missingPillars.length) alerts.push(`• WE人 인재상 비교과 미이수 영역: ${missingPillars.join(', ')}`);
-        if (!gInfo.kumOk) alerts.push(`• KUM 마일리지 ${150 - state.kum}마일 부족`);
-        if (!gInfo.engOk) alerts.push(`• 전공 영어강의 ${cInfo.rules.englishCourses}과목 미충족`);
-        if (!state.gates.internship) alerts.push('• 인턴십 의무이수제 미충족');
-        if (!gInfo.capOk) alerts.push(`• ${dept.capstoneTitle} 미이수`);
-        return `🔍 [${state.userProfile.name}님 졸업 관문 정밀 진단]
-현재 총 ${cInfo.total}/${cInfo.rules.total}학점 이수 중이며, 아래 항목을 꼭 챙기셔야 합니다:
-
-${alerts.length ? alerts.join('\n') : '✅ 모든 필수 졸업 관문을 충족했습니다!'}
-
-시간표 탭 상단의 '건국대 필수 교양 7개 영역' 바에서 미이수 교양 영역도 함께 확인하세요.`;
-      }
-      return `🤖 [${dept.name} ${state.year}학년 맞춤 조언]
-현재 총 ${cInfo.total}/${cInfo.rules.total}학점(전공 ${cInfo.majorTotal}/${cInfo.majorTarget}학점), KUM ${state.kum}/150마일 상태입니다.
-
-• 다음 학기는 '${(dept.tracks[state.selectedTrack] || Object.values(dept.tracks)[0]).name}' 트랙 핵심 과목과 미이수 필수 교양 영역을 조합하는 것을 권장합니다.
-• 우측 상단 'API 키' 버튼에 Gemini API 키를 입력하시면 더 자유로운 실시간 LLM 상담도 바로 이용하실 수 있습니다!`;
-    }
+    function renderChatMessages() {}
 
     async function handleChatSend(userText) {
       const q = userText.trim();
@@ -3762,31 +3913,118 @@ ${buildSmartFallbackReply(q)}`
     // =========================================================================
     function generateAiTimetable() {
       const dept = getDept();
-      const rawPrompt = document.getElementById('ai-prompt-input').value.trim();
+      const rawPrompt = (document.getElementById('ai-prompt-input')?.value || '').trim();
+      const ALL_DAYS = ['월', '화', '수', '목', '금'];
+
+      if (!Array.isArray(state.ttConstraints.freeDays)) {
+        const legacy = state.ttConstraints.freeDay;
+        state.ttConstraints.freeDays = (legacy && legacy !== 'NONE') ? [legacy] : [];
+      }
+
+      // 1. Rich Korean NLU Prompt Parser
+      let timePref = 'any';      // 'afternoon' | 'morning' | 'any'
+      let catPref  = 'balanced'; // 'major' | 'ge' | 'msc' | 'balanced'
+      const parsedTags = [];
+      const pinnedCodes = new Set();
 
       if (rawPrompt) {
-        if (rawPrompt.includes('월공강')) state.ttConstraints.freeDay = '월';
-        else if (rawPrompt.includes('화공강')) state.ttConstraints.freeDay = '화';
-        else if (rawPrompt.includes('수공강')) state.ttConstraints.freeDay = '수';
-        else if (rawPrompt.includes('목공강')) state.ttConstraints.freeDay = '목';
-        else if (rawPrompt.includes('금공강')) state.ttConstraints.freeDay = '금';
+        // Normalize "월요일" -> "월" for clean day extraction
+        const normPrompt = rawPrompt.replace(/([월화수목금])요일/g, '$1');
 
-        if (rawPrompt.includes('1교시')) state.ttConstraints.noFirst = true;
-        if (rawPrompt.includes('영어')) state.ttConstraints.includeEng = true;
+        // 1a. "화목만 등교" / "월수만" -> invert to freeDays (up to 3)
+        const onlyAttendMatch = normPrompt.match(/([월화수목금](?:[·,\s\/와과랑]*[월화수목금]){0,3})\s*(?:만|등교|수업만)/);
+        // 1b. "월 금 공강" / "월,수,금 빼고" / "금요일 쉬고"
+        const freeMatch = normPrompt.match(/([월화수목금](?:[·,\s\/와과랑]*[월화수목금]){0,3})\s*(?:공강|빼고|제외|쉬고|없이)/);
 
-        // Match department track by keywords
+        if (normPrompt.includes('공강없') || normPrompt.includes('공강 없') || normPrompt.includes('공강 상관없')) {
+          state.ttConstraints.freeDays = [];
+          parsedTags.push('공강 제한 없음');
+        } else if (onlyAttendMatch && !freeMatch) {
+          const attendDays = [...new Set(onlyAttendMatch[1].match(/[월화수목금]/g) || [])];
+          if (attendDays.length >= 2 && attendDays.length <= 4) {
+            state.ttConstraints.freeDays = ALL_DAYS.filter(d => !attendDays.includes(d)).slice(0, 3);
+            parsedTags.push(`${attendDays.join('·')} 등교 → ${state.ttConstraints.freeDays.join('·')} 공강`);
+          }
+        } else if (freeMatch) {
+          const daysFound = [...new Set(freeMatch[1].match(/[월화수목금]/g) || [])].slice(0, 3);
+          if (daysFound.length) {
+            daysFound.sort((a, b) => ALL_DAYS.indexOf(a) - ALL_DAYS.indexOf(b));
+            state.ttConstraints.freeDays = daysFound;
+            parsedTags.push(`${daysFound.join('·')} 공강`);
+          }
+        }
+
+        // 1c. 1교시 / 오전 / 오후 선호 (negation-aware!)
+        if (/1교시\s*(괜찮|상관없|포함|있어도)/.test(normPrompt)) {
+          state.ttConstraints.noFirst = false;
+          parsedTags.push('1교시 허용');
+        } else if (/1교시/.test(normPrompt) || /아침\s*(빼|제외|싫|없)/.test(normPrompt)) {
+          state.ttConstraints.noFirst = true;
+          parsedTags.push('1교시 제외');
+        }
+
+        if (/오전\s*(빼|제외|없|싫)/.test(normPrompt) || /오후\s*(위주|만|수업|선호)/.test(normPrompt)) {
+          timePref = 'afternoon';
+          state.ttConstraints.noFirst = true;
+          parsedTags.push('오후 수업 위주');
+        } else if (/오전\s*(위주|만|선호)/.test(normPrompt)) {
+          timePref = 'morning';
+          parsedTags.push('오전 수업 위주');
+        }
+
+        // 1d. 영어강의 선호 (negation-aware!)
+        if (/영어(?:강의)?\s*(빼|제외|없|싫|안)/.test(normPrompt)) {
+          state.ttConstraints.includeEng = false;
+          parsedTags.push('영어강의 제외');
+        } else if (/영어/.test(normPrompt)) {
+          state.ttConstraints.includeEng = true;
+          parsedTags.push('영어강의 우선');
+        }
+
+        // 1e. 전공/교양/MSC 비중 선호
+        if (/전공\s*(위주|많이|중심|집중)/.test(normPrompt)) {
+          catPref = 'major';
+          parsedTags.push('전공 위주');
+        } else if (/교양\s*(위주|많이|중심|집중)/.test(normPrompt)) {
+          catPref = 'ge';
+          parsedTags.push('교양 위주');
+        } else if (/(?:MSC|지교|기초과학|수학|물리)\s*(위주|많이|중심)/i.test(normPrompt)) {
+          catPref = 'msc';
+          parsedTags.push('지교(MSC) 위주');
+        }
+
+        // 1f. Match department track by keywords
         Object.values(dept.tracks).forEach(t => {
           const keywords = (t.name + ' ' + t.badge).split(/[\s·\/&,]+/).filter(k => k.length >= 2);
-          if (keywords.some(kw => rawPrompt.includes(kw))) state.selectedTrack = t.id;
+          if (keywords.some(kw => rawPrompt.toLowerCase().includes(kw.toLowerCase()))) {
+            state.selectedTrack = t.id;
+            parsedTags.push(`트랙: ${t.name}`);
+          }
         });
 
+        // 1g. Target credits
         const creditMatch = rawPrompt.match(/(\d{1,2})\s*학점/);
         if (creditMatch) {
           state.ttConstraints.maxCredits = Math.min(21, Math.max(9, Number(creditMatch[1])));
+          parsedTags.push(`목표 ${state.ttConstraints.maxCredits}학점`);
+        }
+
+        // 1h. Detect specific course names mentioned in prompt to pin first
+        const compactPrompt = rawPrompt.replace(/\s+/g, '').toLowerCase();
+        getAllCourses().forEach(c => {
+          if (!c.slots || !c.slots.length) return;
+          const cname = (c.name || '').replace(/\s+/g, '').toLowerCase();
+          if (cname.length >= 3 && compactPrompt.includes(cname)) {
+            pinnedCodes.add(c.code);
+          }
+        });
+        if (pinnedCodes.size > 0) {
+          const pinNames = getAllCourses().filter(c => pinnedCodes.has(c.code)).map(c => c.name);
+          parsedTags.push(`필수 반영: ${pinNames.join(', ')}`);
         }
       }
 
-      const { freeDay, maxCredits, noFirst, includeEng } = state.ttConstraints;
+      const { freeDays, maxCredits, noFirst, includeEng } = state.ttConstraints;
       const targetYear = state.year;
 
       // Build GE area remaining-credit map so AI prioritizes unfulfilled GE areas
@@ -3798,68 +4036,115 @@ ${buildSmartFallbackReply(q)}`
         geRemaining[area.id] = Math.max(0, area.target - earned);
       });
 
+      const isAfternoonCourse = (c) => (c.slots || []).every(sl => sl.periods.every(p => p >= 4));
+      const isMorningCourse   = (c) => (c.slots || []).every(sl => sl.periods.every(p => p <= 4));
+
       const scoreCourse = (c) => {
-        let s = 0;
-        if (c.year === targetYear) s += 50;
-        if (c.tracks.includes(state.selectedTrack)) s += 30;
-        if (c.category === '전필') s += 28;
-        if (targetYear === 1 && c.category === '지교(MSC)') s += 45;
-        if (targetYear === 1 && c.category === '전선') s += 40;
-        if (c.geArea && (geRemaining[c.geArea] || 0) > 0) s += 35;
-        else if (c.geArea) s += 8;
-        if (includeEng && c.isEng) s += 40;
-        return s;
+        let sc = 0;
+        if (pinnedCodes.has(c.code)) sc += 300;
+        if (c.year === targetYear) sc += 50;
+        if (Array.isArray(c.tracks) && c.tracks.includes(state.selectedTrack)) sc += 32;
+        if (c.category === '전필') sc += 30;
+        if (targetYear === 1 && c.category === '지교(MSC)') sc += 45;
+        if (targetYear === 1 && c.category === '전선') sc += 38;
+        if (c.geArea && (geRemaining[c.geArea] || 0) > 0) sc += 35;
+        else if (c.geArea) sc += 8;
+
+        if (catPref === 'major' && (c.category === '전필' || c.category === '전선')) sc += 65;
+        if (catPref === 'ge' && (c.category === '기교' || c.category === '심교')) sc += 65;
+        if (catPref === 'msc' && c.category === '지교(MSC)') sc += 65;
+
+        if (timePref === 'afternoon') sc += isAfternoonCourse(c) ? 45 : -25;
+        if (timePref === 'morning')   sc += isMorningCourse(c) ? 45 : -20;
+
+        if (includeEng && c.isEng) sc += 45;
+        if (!includeEng && rawPrompt && /영어(?:강의)?\s*(빼|제외|없|싫|안)/.test(rawPrompt) && c.isEng) sc -= 120;
+        return sc;
       };
 
-      // Phase 1: Strictly uncompleted courses at or below current year
-      const primaryPool = getAllCourses()
-        .filter(c => c.credits <= 4 && c.year <= targetYear && !state.completed.has(c.code))
-        .sort((a, b) => scoreCourse(b) - scoreCourse(a));
-
-      // Phase 2: Fallback pool of same-year/lower-year courses (for simulation top-up if Phase 1 falls short of maxCredits)
-      const fallbackPool = getAllCourses()
-        .filter(c => c.credits <= 4 && c.year <= targetYear && state.completed.has(c.code))
-        .sort((a, b) => scoreCourse(b) - scoreCourse(a));
-
-      const picked = new Set();
-      const pickedGeAreas = {};
-      let totalC = 0;
-      const reasons = [];
-
-      const tryPick = (list, avoidDuplicateGeArea) => {
-        for (const c of list) {
-          if (picked.has(c.code)) continue;
-          if (totalC + c.credits > maxCredits) continue;
-          if (freeDay !== 'NONE' && c.slots.some(s => s.day === freeDay)) continue;
-          if (noFirst && c.slots.some(s => s.periods.includes(1))) continue;
-          if (checkSlotConflict(c, picked)) continue;
-          if (avoidDuplicateGeArea && c.geArea && (pickedGeAreas[c.geArea] || 0) >= (geRemaining[c.geArea] || 0) && (geRemaining[c.geArea] || 0) > 0) continue;
-
-          picked.add(c.code);
-          if (c.geArea) pickedGeAreas[c.geArea] = (pickedGeAreas[c.geArea] || 0) + c.credits;
-          totalC += c.credits;
-          reasons.push(`<strong>${c.name}</strong>(${c.category}, ${c.credits}학점)`);
-          if (totalC === maxCredits) break;
-        }
+      const isEligible = (c) => {
+        if (!c.slots || !c.slots.length) return false;
+        if (c.credits > 4 || c.credits <= 0) return false;
+        if (freeDays.length > 0 && c.slots.some(sl => freeDays.includes(sl.day))) return false;
+        if (noFirst && c.slots.some(sl => sl.periods.includes(1))) return false;
+        if (rawPrompt && /영어(?:강의)?\s*(빼|제외|없|싫|안)/.test(rawPrompt) && c.isEng) return false;
+        return true;
       };
 
-      // Pass 1: Prioritize distinct unfulfilled GE areas + department courses
-      tryPick(primaryPool, true);
-      // Pass 2: Allow additional uncompleted courses to fill remaining credits up to maxCredits
-      if (totalC < maxCredits - 1) tryPick(primaryPool, false);
-      // Pass 3: If still below target (e.g. many preset courses already checked), top up with same-year courses
-      if (totalC < maxCredits - 1) tryPick(fallbackPool, false);
+      const allEligible = getAllCourses().filter(isEligible);
+      const primaryBase = allEligible.filter(c => (c.year <= targetYear || pinnedCodes.has(c.code)) && !state.completed.has(c.code));
+      const fallbackBase = allEligible.filter(c => c.year <= targetYear && state.completed.has(c.code));
+      const stretchBase = allEligible.filter(c => c.year === targetYear + 1 && !state.completed.has(c.code));
+
+      // 2. Multi-Pass Conflict-Free Optimizer (best of 36 candidate orderings so 2~3 free days still hit target credits cleanly!)
+      const runAttempt = (jitterScale) => {
+        const rank = (arr) => arr
+          .map(c => ({ c, s: scoreCourse(c) + (pinnedCodes.has(c.code) ? 0 : (Math.random() - 0.5) * jitterScale) }))
+          .sort((a, b) => b.s - a.s)
+          .map(x => x.c);
+
+        const picked = new Set();
+        const pickedGeAreas = {};
+        let totalC = 0;
+        let totalScore = 0;
+
+        const tryPick = (list, avoidDuplicateGeArea) => {
+          for (const c of list) {
+            if (picked.has(c.code)) continue;
+            if (totalC + c.credits > maxCredits) continue;
+            if (checkSlotConflict(c, picked)) continue;
+            if (avoidDuplicateGeArea && !pinnedCodes.has(c.code) && c.geArea && (pickedGeAreas[c.geArea] || 0) >= (geRemaining[c.geArea] || 0) && (geRemaining[c.geArea] || 0) > 0) continue;
+
+            picked.add(c.code);
+            if (c.geArea) pickedGeAreas[c.geArea] = (pickedGeAreas[c.geArea] || 0) + c.credits;
+            totalC += c.credits;
+            totalScore += scoreCourse(c);
+            if (totalC === maxCredits) break;
+          }
+        };
+
+        const pRanked = rank(primaryBase);
+        tryPick(pRanked, true);
+        if (totalC < maxCredits - 1) tryPick(pRanked, false);
+        if (totalC < maxCredits - 1) tryPick(rank(fallbackBase), false);
+        if (totalC < maxCredits - 2 && freeDays.length >= 2) tryPick(rank(stretchBase), false);
+
+        // Fitness: prioritize hitting close to maxCredits + high relevance score + honoring pinned courses
+        const creditGapPenalty = (maxCredits - totalC) * 40;
+        const fitness = totalScore - creditGapPenalty;
+        return { picked, totalC, fitness };
+      };
+
+      let best = runAttempt(0);
+      for (let i = 0; i < 35; i++) {
+        const cand = runAttempt(28);
+        if (cand.fitness > best.fitness) best = cand;
+      }
+
+      const picked = best.picked;
+      const totalC = best.totalC;
+      const pickedCourses = getAllCourses().filter(c => picked.has(c.code));
+      const reasons = pickedCourses.map(c => `<strong>${c.name}</strong>(${c.category}, ${c.credits}학점)`);
 
       const trackName = (dept.tracks[state.selectedTrack] || Object.values(dept.tracks)[0]).name;
+      const parsedHtml = parsedTags.length
+        ? `<div class="flex flex-wrap items-center gap-1 pt-0.5"><span class="font-bold text-emerald-800">AI 자연어 해석:</span>${parsedTags.map(t => `<span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[11px] font-bold text-[#036B3F]">${t}</span>`).join('')}</div>`
+        : '';
+      const tightNotice = totalC < maxCredits - 2 && freeDays.length >= 2
+        ? `<div class="text-amber-700 font-semibold">참고: ${freeDays.length}일 공강 조건에서는 시간 충돌 없이 최대 ${totalC}학점까지 편성 가능합니다. (공강 요일을 1일 줄이면 ${maxCredits}학점까지 채워집니다.)</div>`
+        : '';
+
       state.timetable = picked;
       state.lastAiReason = `
         <div class="font-extrabold text-[#036B3F]">[${dept.name}] AI 추천 + Rule Engine 충돌 검증 완료 (${totalC}학점 · ${picked.size}과목)</div>
-        <div>적용 조건: 트랙 [${trackName}], 공강 [${freeDay === 'NONE' ? '제한없음' : freeDay + '요일'}], 최대 [${maxCredits}학점]${noFirst ? ', 1교시 제외' : ''}${includeEng ? ', 영어강의 우선' : ''}</div>
+        ${parsedHtml}
+        <div>적용 조건: 트랙 [${trackName}], 공강 [${freeDays.length ? freeDays.join('·') + '요일 (' + freeDays.length + '일)' : '제한없음'}], 최대 [${maxCredits}학점]${noFirst ? ', 1교시 제외' : ''}${includeEng ? ', 영어강의 우선' : ''}</div>
         <div>편성 과목: ${reasons.length ? reasons.join(' · ') : '조건에 맞는 과목이 없어 제약 조건을 완화해 주세요.'}</div>
+        ${tightNotice}
       `;
 
       renderAll();
-      showToast(`AI 시간표 생성 완료 (${totalC}학점, 시간 충돌 0건)`);
+      showToast(`AI 시간표 생성 완료 (${totalC}학점 · ${picked.size}과목, 시간 충돌 0건)`);
     }
 
     // =========================================================================
@@ -3874,8 +4159,39 @@ ${buildSmartFallbackReply(q)}`
         btn.addEventListener('click', () => applyDeptAndPreset(state.deptId, Number(btn.dataset.preset)));
       });
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; renderAll(); });
+      function closeMobileSidebar() {
+        const sb = document.getElementById('app-sidebar');
+        const bd = document.getElementById('sidebar-backdrop');
+        if (sb) sb.classList.add('-translate-x-full');
+        if (bd) bd.classList.add('hidden');
+      }
+      function openMobileSidebar() {
+        const sb = document.getElementById('app-sidebar');
+        const bd = document.getElementById('sidebar-backdrop');
+        if (sb) sb.classList.remove('-translate-x-full');
+        if (bd) bd.classList.remove('hidden');
+      }
+      document.getElementById('btn-mobile-sidebar')?.addEventListener('click', openMobileSidebar);
+      document.getElementById('btn-close-sidebar')?.addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
+
+      const triggerTranscript = () => {
+        state.activeTab = 'graduation';
+        state.activeGradSub = 'courses';
+        renderAll();
+        document.getElementById('btn-open-transcript')?.click();
+      };
+      document.getElementById('btn-header-transcript')?.addEventListener('click', triggerTranscript);
+      document.getElementById('btn-mobile-transcript')?.addEventListener('click', triggerTranscript);
+
+      document.querySelectorAll('.tab-btn, .mobile-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          if (btn.dataset.sub) state.activeGradSub = btn.dataset.sub;
+          closeMobileSidebar();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
       });
 
       document.getElementById('btn-coach-action').addEventListener('click', e => {
@@ -4083,7 +4399,25 @@ ${buildSmartFallbackReply(q)}`
       document.getElementById('free-day-buttons').addEventListener('click', e => {
         const btn = e.target.closest('.free-day-btn');
         if (!btn) return;
-        state.ttConstraints.freeDay = btn.dataset.day; renderAll();
+        const day = btn.dataset.day;
+        if (!Array.isArray(state.ttConstraints.freeDays)) state.ttConstraints.freeDays = [];
+        if (day === 'NONE') {
+          state.ttConstraints.freeDays = [];
+        } else {
+          const idx = state.ttConstraints.freeDays.indexOf(day);
+          if (idx >= 0) {
+            state.ttConstraints.freeDays.splice(idx, 1);
+          } else {
+            if (state.ttConstraints.freeDays.length >= 3) {
+              showToast('공강 요일은 최대 3일까지만 동시에 선택할 수 있습니다.');
+              return;
+            }
+            const ORDER = ['월', '화', '수', '목', '금'];
+            state.ttConstraints.freeDays.push(day);
+            state.ttConstraints.freeDays.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+          }
+        }
+        renderAll();
       });
       document.getElementById('max-credit-slider').addEventListener('input', e => {
         state.ttConstraints.maxCredits = Number(e.target.value);
@@ -4329,7 +4663,243 @@ ${buildSmartFallbackReply(q)}`
       });
 
       document.getElementById('btn-open-login').addEventListener('click', () => {
-        syncLoginModalUI();
+        // =========================================================================
+      // COMMUNITY FEEDBACK & BUG REPORT MODAL (Everytime / GitHub Issues)
+      // =========================================================================
+      let fbType = '버그 제보';
+      let fbRating = 5;
+      const FB_STORAGE_KEY = 'KU_COMPASS_FEEDBACK_LOG_V1';
+
+      function getFbLogs() {
+        try { return JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]'); } catch { return []; }
+      }
+      function updateFbLocalBanner() {
+        const logs = getFbLogs();
+        const box = document.getElementById('fb-local-status');
+        const cnt = document.getElementById('fb-local-count');
+        if (box && cnt) {
+          box.classList.toggle('hidden', logs.length === 0);
+          cnt.textContent = `이 브라우저에 저장된 피드백 기록: ${logs.length}건`;
+        }
+      }
+      function buildFeedbackPayload() {
+        const dept = getDept();
+        const title = (document.getElementById('fb-title')?.value || '').trim() || `[${fbType}] KU-Compass AI 사용자 제보`;
+        const body = (document.getElementById('fb-body')?.value || '').trim() || '(상세 내용 미입력)';
+        const contact = (document.getElementById('fb-contact')?.value || '').trim() || '익명';
+        const includeEnv = document.getElementById('fb-include-env')?.checked;
+        const device = window.innerWidth < 640 ? `모바일 (${window.innerWidth}x${window.innerHeight})` : `PC/태블릿 (${window.innerWidth}x${window.innerHeight})`;
+        const cInfo = computeCredits();
+        const envBlock = includeEnv
+          ? `\n\n---\n[자동 첨부 환경 정보]\n- 학과/학년: ${dept.name} / ${state.year}학년 (${state.userProfile.affiliation})\n- 이수학점: ${cInfo.total}학점 (${state.completed.size}과목)\n- 화면/기기: ${device}`
+          : '';
+        const fullText = `[${fbType}] ${title}\n만족도: ${'★'.repeat(fbRating)}${'☆'.repeat(5 - fbRating)} (${fbRating}/5)\n작성자: ${contact}\n\n${body}${envBlock}`;
+        return { type: fbType, rating: fbRating, title: `[${fbType}] ${title}`, body: fullText, createdAt: new Date().toISOString() };
+      }
+      function saveFbLog(entry) {
+        try {
+          const logs = getFbLogs();
+          logs.unshift(entry);
+          localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(logs.slice(0, 50)));
+        } catch {}
+        updateFbLocalBanner();
+      }
+
+      document.getElementById('btn-open-feedback')?.addEventListener('click', () => {
+        closeMobileSidebar();
+        updateFbLocalBanner();
+        document.getElementById('feedback-modal')?.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-feedback')?.addEventListener('click', () => {
+        document.getElementById('feedback-modal')?.classList.add('hidden');
+      });
+      document.getElementById('feedback-modal')?.addEventListener('click', e => {
+        if (e.target.id === 'feedback-modal') e.currentTarget.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.fb-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          fbType = btn.dataset.fbType;
+          document.querySelectorAll('.fb-type-btn').forEach(b => {
+            const act = b.dataset.fbType === fbType;
+            b.className = act
+              ? 'fb-type-btn px-3 py-2 rounded-xl border font-bold ku-green text-white border-[#036B3F] transition'
+              : 'fb-type-btn px-3 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition';
+          });
+        });
+      });
+
+      document.querySelectorAll('.fb-star').forEach(btn => {
+        btn.addEventListener('click', () => {
+          fbRating = Number(btn.dataset.star);
+          document.querySelectorAll('.fb-star').forEach(b => {
+            b.className = Number(b.dataset.star) <= fbRating
+              ? 'fb-star text-lg leading-none text-amber-400 hover:scale-110 transition'
+              : 'fb-star text-lg leading-none text-slate-300 hover:scale-110 transition';
+          });
+          const lbl = document.getElementById('fb-star-label');
+          if (lbl) lbl.textContent = `${fbRating}점`;
+        });
+      });
+
+      document.getElementById('btn-copy-feedback')?.addEventListener('click', async () => {
+        const payload = buildFeedbackPayload();
+        saveFbLog(payload);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(payload.body);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = payload.body;
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          }
+          showToast('제보 내용이 복사되었습니다! 에브리타임 댓글·쪽지에 붙여넣어 주세요.');
+        } catch {
+          showToast('제보 내용이 로컬에 저장되었습니다.');
+        }
+      });
+
+      document.getElementById('btn-submit-github-issue')?.addEventListener('click', () => {
+        const payload = buildFeedbackPayload();
+        saveFbLog(payload);
+        const ghUrl = `https://github.com/cashruner0112-arch/ku-compass-ai/issues/new?title=${encodeURIComponent(payload.title)}&body=${encodeURIComponent(payload.body)}`;
+        window.open(ghUrl, '_blank', 'noopener');
+        showToast('GitHub 제보 페이지가 새 탭으로 열렸습니다! (Submit new issue 클릭)');
+      });
+
+      document.getElementById('btn-export-fb-json')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(getFbLogs(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'ku_compass_feedback_logs.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('피드백 기록 JSON을 다운로드했습니다.');
+      });
+
+
+      // =========================================================================
+      // FLOATING FAQ (자주 묻는 질문) DRAWER
+      // =========================================================================
+      const FAQ_ITEMS = [
+        {
+          cat: '앱 사용법',
+          q: '건국대 취득학점확인원 원클릭 자동 입력은 어떻게 쓰나요?',
+          a: '종합정보시스템의 수강내역·취득학점확인원 표를 마우스로 드래그해 복사(Ctrl+C)한 뒤, 상단 <strong>취득학점확인원 자동 입력</strong> 창에 붙여넣기(Ctrl+V)하세요. 기본 목록에 없는 과목도 <code>반교·심교·일선·전필·전선</code> 구분과 학점을 그대로 자동 등록해 줍니다.'
+        },
+        {
+          cat: '어학·영어강의',
+          q: '토익(TOEIC) 점수로 전공 영어강의 2과목을 대체할 수 있나요?',
+          a: '<strong>불가능합니다!</strong> 토익 800점↑·iBT 85점↑(2027-1학기부터 TOEIC Speaking 130↑·OPIc IM2↑·New TEPS 310↑ 추가)으로 면제되는 것은 <strong>기초교양 외국어영역(대학영어1)</strong>뿐입니다. 전공 영어강의 의무이수(학과별 2과목, KIT 4과목)는 반드시 전공 영어강의를 직접 수강해야 합니다.'
+        },
+        {
+          cat: '어학·영어강의',
+          q: '대학영어1을 토익으로 면제받으면 3학점이 자동 인정되나요?',
+          a: '아닙니다. 취득학점확인원에는 <code>P</code>로 기재되지만 학점은 0학점 처리되므로, <strong>면제된 3학점만큼 다른 기초교양이나 심화교양 과목을 추가로 이수</strong>해 교양 기준 학점을 채워야 합니다.'
+        },
+        {
+          cat: '앱 사용법',
+          q: 'AI 시간표 빌더에서 공강을 2~3일 넣거나 자연어로 조건을 줄 수 있나요?',
+          a: '네! 공강 요일 버튼은 <strong>최대 3일까지 동시 선택</strong>할 수 있고, 입력창에 <code>"월수금 공강 15학점 오후 위주"</code>나 <code>"화목만 등교하고 C프로그래밍 꼭 넣어줘"</code>처럼 적으면 AI가 조건을 자동 해석해 충돌 없이 시간표를 짜줍니다.'
+        },
+        {
+          cat: '앱 사용법',
+          q: '목록에 내가 들은 교양·전공 과목이 없으면 어떻게 추가하나요?',
+          a: '좌측 <strong>이수 과목 · 확인원 입력</strong> 메뉴의 <code>목록에 없는 과목 직접 입력</code> 칸에서 과목명·영역·학점을 바로 추가하거나, 취득학점확인원 텍스트를 붙여넣으면 자동으로 등록됩니다.'
+        },
+        {
+          cat: '앱 사용법',
+          q: '우리 학과가 기본 목록에 없으면 못 쓰나요?',
+          a: '서울캠퍼스 12개 단과대 29개 주요 학과가 기본 내장되어 있으며, 좌측 <strong>타 학과 요람 AI 추가</strong> 메뉴에 건국대 요람 텍스트를 붙여넣으면 어떤 학과든 즉시 추가해 사용할 수 있습니다.'
+        },
+        {
+          cat: '자유전공·졸업요건',
+          q: 'KU자유전공학부 1학년은 지금 무엇부터 챙겨야 하나요?',
+          a: '2학년 진입 희망 학과를 선택한 뒤, 해당 학과의 <strong>1학년 지정교양(MSC: 수학·물리·C프로그래밍 등)</strong>과 <strong>기초·심화교양 영역별 필수 학점</strong>, 그리고 방학 중 <strong>위인전(KUM 마일리지 150점)</strong>을 미리 챙겨두는 것이 가장 중요합니다.'
+        },
+        {
+          cat: '자유전공·졸업요건',
+          q: '사회봉사(인성영역)는 꼭 수업으로 수강해야 하나요?',
+          a: '2021학번 이후부터는 <strong>졸업인증제</strong>로 운영되어 OT 자료 확인 후 봉사활동인증서(31시간)를 등록해 이수 인정을 받을 수 있습니다. <strong>어학 · 영어강의 면제</strong> 메뉴에서 체크하면 졸업 관문에 바로 반영됩니다.'
+        },
+        {
+          cat: '앱 사용법',
+          q: '내가 입력한 학점·과목 데이터는 외부 서버에 저장되나요?',
+          a: '아니요! 모든 이수 내역은 현재 사용 중인 브라우저(<code>LocalStorage</code>)에만 안전하게 저장되며 외부로 전송되지 않습니다.'
+        }
+      ];
+
+      let faqActiveCat = 'ALL';
+      let faqOpenIdx = 0;
+
+      function renderFaqList() {
+        const container = document.getElementById('faq-list-container');
+        if (!container) return;
+        const q = (document.getElementById('faq-search-input')?.value || '').trim().toLowerCase();
+        const filtered = FAQ_ITEMS.filter(item => {
+          const catOk = faqActiveCat === 'ALL' || item.cat === faqActiveCat;
+          const qOk = !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = `<div class="p-6 text-center text-slate-400">검색어와 일치하는 FAQ가 없습니다.<br/>아래 <strong>문의 · 버그 제보하기</strong>로 직접 남겨주세요!</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map((item, idx) => {
+          const isOpen = idx === faqOpenIdx;
+          return `
+            <div class="bg-white rounded-xl border ${isOpen ? 'border-emerald-300 shadow-xs' : 'border-slate-200/90'} overflow-hidden transition">
+              <button type="button" data-faq-idx="${idx}" class="faq-acc-btn w-full px-3.5 py-2.5 text-left flex items-start justify-between gap-2 hover:bg-slate-50/80 transition">
+                <div class="space-y-0.5 min-w-0">
+                  <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 ku-text">${item.cat}</span>
+                  <div class="font-bold text-slate-800 leading-snug">Q. ${item.q}</div>
+                </div>
+                <span class="text-slate-400 font-bold text-sm shrink-0 mt-1">${isOpen ? '−' : '+'}</span>
+              </button>
+              <div class="${isOpen ? '' : 'hidden'} px-3.5 pb-3 pt-1 text-[11.5px] text-slate-600 leading-relaxed border-t border-slate-100 bg-emerald-50/20">
+                ${item.a}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const faqPanel = document.getElementById('ai-chat-panel');
+      document.getElementById('btn-chat-fab')?.addEventListener('click', () => {
+        faqPanel?.classList.toggle('hidden');
+        if (faqPanel && !faqPanel.classList.contains('hidden')) renderFaqList();
+      });
+      document.getElementById('btn-close-chat')?.addEventListener('click', () => faqPanel?.classList.add('hidden'));
+      document.getElementById('faq-search-input')?.addEventListener('input', () => { faqOpenIdx = 0; renderFaqList(); });
+      document.getElementById('faq-cat-pills')?.addEventListener('click', e => {
+        const btn = e.target.closest('.faq-cat-btn');
+        if (!btn) return;
+        faqActiveCat = btn.dataset.faqCat;
+        faqOpenIdx = 0;
+        document.querySelectorAll('.faq-cat-btn').forEach(b => {
+          const act = b.dataset.faqCat === faqActiveCat;
+          b.className = act
+            ? 'faq-cat-btn shrink-0 px-2.5 py-1 rounded-full font-bold ku-green text-white'
+            : 'faq-cat-btn shrink-0 px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        });
+        renderFaqList();
+      });
+      document.getElementById('faq-list-container')?.addEventListener('click', e => {
+        const btn = e.target.closest('.faq-acc-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.faqIdx);
+        faqOpenIdx = faqOpenIdx === idx ? -1 : idx;
+        renderFaqList();
+      });
+      document.getElementById('btn-faq-to-feedback')?.addEventListener('click', () => {
+        faqPanel?.classList.add('hidden');
+        document.getElementById('btn-open-feedback')?.click();
+      });
+
+
+      syncLoginModalUI();
         document.getElementById('login-overlay').classList.remove('hidden');
         lucide.createIcons();
       });
@@ -4392,52 +4962,6 @@ ${buildSmartFallbackReply(q)}`
         }
       });
 
-      // Floating AI Chat listeners
-      try {
-        const savedKey = localStorage.getItem('ku_compass_gemini_key');
-        if (savedKey) {
-          state.geminiApiKey = savedKey;
-          document.getElementById('gemini-apikey-input').value = savedKey;
-          document.getElementById('apikey-status-dot').textContent = '실시간 Gemini 연동됨';
-          document.getElementById('apikey-status-dot').className = 'text-[10px] font-bold ku-text';
-        }
-      } catch (err) {}
-
-      const chatPanel = document.getElementById('ai-chat-panel');
-      document.getElementById('btn-chat-fab').addEventListener('click', () => {
-        chatPanel.classList.toggle('hidden');
-        if (!chatPanel.classList.contains('hidden')) {
-          renderChatMessages();
-          lucide.createIcons();
-        }
-      });
-      document.getElementById('btn-close-chat').addEventListener('click', () => chatPanel.classList.add('hidden'));
-      document.getElementById('btn-toggle-apikey').addEventListener('click', () => {
-        document.getElementById('chat-apikey-bar').classList.toggle('hidden');
-      });
-      document.getElementById('btn-save-apikey').addEventListener('click', () => {
-        const k = document.getElementById('gemini-apikey-input').value.trim();
-        state.geminiApiKey = k;
-        try {
-          if (k) localStorage.setItem('ku_compass_gemini_key', k);
-          else localStorage.removeItem('ku_compass_gemini_key');
-        } catch (err) {}
-        const dot = document.getElementById('apikey-status-dot');
-        dot.textContent = k ? '실시간 Gemini 연동됨' : '데모 모드';
-        dot.className = k ? 'text-[10px] font-bold ku-text' : 'text-[10px] font-bold text-slate-400';
-        showToast(k ? 'Gemini API 키가 저장되었습니다. 실시간 LLM 모드로 작동합니다.' : 'API 키를 제거하고 내장 데모 모드로 전환했습니다.');
-      });
-
-      document.querySelectorAll('.chat-quick-btn').forEach(btn => {
-        btn.addEventListener('click', () => handleChatSend(btn.dataset.q));
-      });
-      document.getElementById('chat-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const inp = document.getElementById('chat-input');
-        const val = inp.value;
-        inp.value = '';
-        handleChatSend(val);
-      });
 
       // GPA / Semester Simulator & Print / Reset / PNG Export Listeners
       document.getElementById('sim-semester-select').addEventListener('change', e => {
@@ -4468,7 +4992,8 @@ ${buildSmartFallbackReply(q)}`
       const restored = loadStateFromStorage();
       if (restored) {
         if (state.loggedIn) document.getElementById('login-overlay').classList.add('hidden');
-        renderAll();
+  
+      renderAll();
       } else {
         applyDeptAndPreset('ee', 1, true);
       }
