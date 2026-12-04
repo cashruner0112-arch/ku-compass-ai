@@ -1418,7 +1418,7 @@
           <input id="transcript-pdf-input" type="file" accept=".pdf,application/pdf" class="hidden" />
           <div class="inline-flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#036B3F]">
             <i data-lucide="file-up" class="w-4 h-4"></i>
-            <span>다운로드한 취득학점확인원 PDF 파일 바로 올리기 (클릭 또는 드래그)</span>
+            <span>취득학점확인원 또는 개인수강확인서 PDF 바로 올리기 (클릭·드래그)</span>
           </div>
           <p id="transcript-pdf-status" class="text-[11px] text-slate-600">
             복사·붙여넣기 없이 PDF만 올리면 브라우저에서 직접 분석해 자동 반영됩니다. <span class="text-slate-400">(외부 서버 전송 없음)</span>
@@ -1435,7 +1435,7 @@
             <button id="btn-modal-open-guide" type="button" class="text-[11px] font-bold text-[#036B3F] hover:underline">자세한 가이드 보기 →</button>
           </div>
           <ol class="space-y-1 text-[11px] text-slate-600 leading-relaxed list-decimal list-inside">
-            <li><strong>종합정보시스템(kuis.konkuk.ac.kr)</strong> → <span class="font-bold text-[#036B3F]">졸업 → 졸업자관리 → 취득학점확인원(학생용)</span> PDF 저장</li>
+            <li><strong>전 학기 졸업학점+시간표</strong>: <span class="font-bold text-[#036B3F]">졸업 → 졸업자관리 → 취득학점확인원(학생용)</span> PDF / <strong>특정 학기 정확한 본인 분반</strong>: <span class="font-bold text-[#036B3F]">학사 → 수강신청내역 출력(개인수강확인서)</span> PDF 저장</li>
             <li>위 영역에 <strong>PDF 파일을 바로 올리거나</strong>, PDF를 열어 <code>Ctrl+A</code> → <code>Ctrl+C</code>로 통째로 복사</li>
             <li>아래 칸에 <code>Ctrl+V</code> 붙여넣기 후 <strong>AI 자동 인식</strong> 클릭 <span class="text-slate-400">(띄어쓰기·반교·영역태그 자동 처리)</span></li>
           </ol>
@@ -6195,6 +6195,207 @@
       return extracted;
     }
 
+    function parseKonkukScheduleString(schedStr) {
+      const s = String(schedStr || '').trim();
+      if (!s || /e-?러닝|이러닝|온라인/i.test(s)) {
+        return { slots: [], room: /e-?러닝|이러닝/i.test(s) ? 'e-러닝' : '' };
+      }
+      const slots = [];
+      const rooms = [];
+      const re = /([월화수목금토])\s*(\d{1,2})\s*[-~]\s*(\d{1,2})(?:\s*\(([^)]*)\))?/g;
+      let m;
+      while ((m = re.exec(s)) !== null) {
+        const day = m[1];
+        const p1 = parseInt(m[2], 10);
+        const p2 = parseInt(m[3], 10);
+        if (p1 >= 1 && p2 >= p1 && p2 <= 24) {
+          const periods = [];
+          for (let p = p1; p <= p2; p++) periods.push(p);
+          slots.push({ day, periods });
+        }
+        const rm = (m[4] || '').trim();
+        if (rm && !rooms.includes(rm)) rooms.push(rm);
+      }
+      return { slots, room: rooms.join(', ') };
+    }
+
+    function extractKonkukEnrollCertPdf(rawText) {
+      const text = String(rawText || '').replace(/\r/g, '');
+      const hasTitle = /개인\s*수강\s*확인서|수강\s*신청\s*확인서/.test(text);
+      const headerMatch = text.match(/(20\d{2})\s*학년도\s*([12])\s*학기(?:\s*(\d)\s*학년)?/);
+      const hasSecCols = /과목\s*번호/.test(text) && /강의요일/.test(text);
+      if (!hasTitle && !(headerMatch && hasSecCols)) return null;
+
+      const yearNum = headerMatch ? headerMatch[1] : String((activeLiveSemester || '2026-2').split('-')[0]);
+      const termNum = headerMatch ? headerMatch[2] : String((activeLiveSemester || '2026-2').split('-')[1] || '2');
+      const semKey = `${yearNum}-${termNum}`;
+      const gradeYear = (headerMatch && headerMatch[3]) ? parseInt(headerMatch[3], 10) : (state.year || 1);
+
+      const cutoffIdx = text.search(/※\s*본\s*수강확인서|본\s*수강확인서는/);
+      const body = cutoffIdx > 0 ? text.slice(0, cutoffIdx) : text;
+
+      // Split into clean lines and also split tab-separated rows if pasted from browser
+      const rawLines = [];
+      body.split('\n').forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        if (trimmed.includes('\t')) {
+          trimmed.split('\t').forEach(tok => { const t = tok.trim(); if (t) rawLines.push(t); });
+        } else {
+          rawLines.push(trimmed);
+        }
+      });
+
+      const catRe = /^(기교|심교|반교|지필|지교|전필|전선|전기|일선|교직|자선|타전|전탐|진탐)$/;
+      const startIdx = rawLines.findIndex(l => /담당교수/.test(l));
+      const scanLines = startIdx >= 0 ? rawLines.slice(startIdx + 1) : rawLines;
+
+      // Find all row anchors: [optional 1-digit year, category, 4-digit secNum]
+      const anchors = [];
+      for (let i = 0; i < scanLines.length; i++) {
+        // Case A: single token 4-digit section code
+        if (/^\d{4}$/.test(scanLines[i])) {
+          const prev1 = i >= 1 ? scanLines[i - 1] : '';
+          const prev2 = i >= 2 ? scanLines[i - 2] : '';
+          if (catRe.test(prev1)) {
+            const yrStart = /^[1-9]$/.test(prev2) ? i - 2 : i - 1;
+            anchors.push({ rowStart: yrStart, secIdx: i, sectionCat: prev1, secNum: scanLines[i] });
+          }
+        }
+      }
+
+      if (!anchors.length) return null;
+
+      const courses = [];
+      for (let a = 0; a < anchors.length; a++) {
+        const cur = anchors[a];
+        const nextRowStart = (a + 1 < anchors.length) ? anchors[a + 1].rowStart : scanLines.length;
+        const fields = scanLines.slice(cur.secIdx + 1, nextRowStart);
+        // Find credit & hour numeric tokens (e.g. 3.0, 4.0)
+        let crIdx = -1;
+        for (let k = 0; k < fields.length; k++) {
+          if (/^\d+(?:\.\d+)?$/.test(fields[k])) { crIdx = k; break; }
+        }
+        if (crIdx < 1) continue;
+        const name = fields.slice(0, crIdx).join(' ').replace(/\s+/g, ' ').trim();
+        const credits = Math.round(parseFloat(fields[crIdx])) || 3;
+        let afterIdx = crIdx + 1;
+        if (afterIdx < fields.length && /^\d+(?:\.\d+)?$/.test(fields[afterIdx])) afterIdx++;
+        const tail = fields.slice(afterIdx);
+        const schedParts = [];
+        const profParts = [];
+        let seenSched = false;
+        tail.forEach(tok => {
+          if (!seenSched && (/[월화수목금토]\s*\d{1,2}\s*[-~]\s*\d{1,2}/.test(tok) || /e-?러닝|이러닝|온라인/i.test(tok))) {
+            schedParts.push(tok);
+            seenSched = true;
+          } else if (seenSched && /^[월화수목금토]\s*\d{1,2}\s*[-~]\s*\d{1,2}/.test(tok)) {
+            schedParts.push(tok);
+          } else {
+            profParts.push(tok);
+          }
+        });
+        const schedStr = schedParts.join(', ');
+        const { slots, room } = parseKonkukScheduleString(schedStr);
+        const professor = profParts.join(' ').replace(/,\s+/g, ', ').trim();
+        courses.push({
+          secNum: cur.secNum,
+          sectionCat: cur.sectionCat,
+          name,
+          credits,
+          schedStr,
+          slots,
+          room,
+          professor
+        });
+      }
+
+      if (!courses.length) return null;
+      return { semKey, gradeYear, courses };
+    }
+
+    async function applyEnrollCertPdf(parsed) {
+      if (!parsed || !parsed.courses || !parsed.courses.length) return null;
+      const { semKey, gradeYear, courses } = parsed;
+      const pool = await fetchSemesterTimetablePool(semKey);
+      if (!state.timetablesBySem) state.timetablesBySem = {};
+      if (!state.ttReasonBySem) state.ttReasonBySem = {};
+      if (!state.ttCreditLookup) state.ttCreditLookup = {};
+      if (!Array.isArray(state.customCourses)) state.customCourses = [];
+
+      const norm = s => String(s || '').split('(')[0].replace(/[\s·・_-]+/g, '').toLowerCase();
+      const picked = [];
+      let exactMatchedCount = 0;
+
+      courses.forEach(item => {
+        let matchedSec = pool.find(c => String(c.code || '').endsWith('-' + item.secNum));
+        if (matchedSec) {
+          exactMatchedCount++;
+        } else {
+          // Register e-learning or unlisted section directly with parsed PDF slots/professor/room
+          const customCode = `ENROLL-${semKey}-${item.secNum}`;
+          let existingCustom = state.customCourses.find(cc => cc.code === customCode);
+          const cls = mapKonkukPdfCategory(item.sectionCat, '', item.name);
+          const isEng = /^[A-Za-z0-9\s&:,.-]+$/.test(item.name);
+          if (!existingCustom) {
+            existingCustom = {
+              code: customCode,
+              name: item.name,
+              category: cls.cat,
+              credits: item.credits,
+              year: gradeYear,
+              isEng,
+              geArea: cls.geArea,
+              geBadge: cls.geBadge,
+              tracks: [],
+              professor: item.professor || '',
+              room: item.room || '',
+              slots: item.slots || [],
+              isCustom: true
+            };
+            state.customCourses.unshift(existingCustom);
+          } else {
+            existingCustom.professor = item.professor || existingCustom.professor;
+            existingCustom.room = item.room || existingCustom.room;
+            existingCustom.slots = item.slots || existingCustom.slots;
+          }
+          matchedSec = existingCustom;
+        }
+        if (matchedSec && !picked.some(p => p.code === matchedSec.code)) {
+          picked.push(matchedSec);
+        }
+
+        // Also sync to completed if not already represented by base code or normalized name
+        const allComp = [...state.completed].map(code => findTimetableCourseByCode(code)).filter(Boolean);
+        const itemBase = matchedSec ? String(matchedSec.code).split('-')[0].toUpperCase() : '';
+        const alreadyDone = allComp.some(cc => {
+          const cb = String(cc.code || '').split('-')[0].toUpperCase();
+          return (itemBase && !itemBase.startsWith('ENROLL') && cb === itemBase) || norm(cc.name) === norm(item.name);
+        });
+        if (!alreadyDone && matchedSec) {
+          state.completed.add(matchedSec.code);
+        }
+      });
+
+      const slotKey = getTimetableSlotKey(semKey, gradeYear);
+      state.timetablesBySem[slotKey] = picked.map(c => c.code);
+      picked.forEach(c => { state.ttCreditLookup[c.code] = c.credits; });
+      const totalCr = picked.reduce((a, c) => a + (Number(c.credits) || 0), 0);
+      state.ttReasonBySem[slotKey] = `<strong>[개인수강확인서 PDF 100% 정확한 분반 연동]</strong> ${semKey}학기 실제 수강 과목 <strong>${picked.length}과목(${totalCr}학점)</strong>을 4자리 과목번호 기준으로 본인 분반·교수님·강의실까지 정확히 반영했습니다.`;
+
+      if (gradeYear === state.year) {
+        activeLiveSemester = semKey;
+        const sel = document.getElementById('tt-semester-select');
+        if (sel) sel.value = semKey;
+        if (pool.length) activeLiveCourses = pool;
+        state.timetable = new Set(picked.map(c => c.code));
+        state.lastAiReason = state.ttReasonBySem[slotKey];
+      }
+      saveStateToStorage();
+      renderAll();
+      return { semKey, gradeYear, picked, totalCr, exactMatchedCount };
+    }
+
     async function populatePastTimetablesFromPdf(pdfCourses) {
       if (!Array.isArray(pdfCourses) || !pdfCourses.length) return [];
       const groups = new Map();
@@ -8229,7 +8430,22 @@ ${buildSmartFallbackReply(q)}`
       }
 
       document.getElementById('btn-parse-transcript').addEventListener('click', async () => {
-        if (!transInput.value.trim()) { showToast('취득학점확인원 텍스트를 입력하거나 샘플을 불러오세요.'); return; }
+        if (!transInput.value.trim()) { showToast('취득학점확인원 또는 개인수강확인서 PDF를 올리거나 텍스트를 붙여넣어 주세요.'); return; }
+        const enrollParsed = extractKonkukEnrollCertPdf(transInput.value);
+        if (enrollParsed) {
+          const res = await applyEnrollCertPdf(enrollParsed);
+          if (res && res.picked.length) {
+            const itemsList = res.picked.map(c => {
+              const sec = String(c.code || '').includes('-') ? String(c.code).split('-')[1] : '';
+              const prof = c.professor ? `·${c.professor.split(/[,/]/)[0].trim()}` : '';
+              return `${c.name}(${sec ? sec + '분반' : ''}${prof})`;
+            });
+            transResult.innerHTML = `<strong>[개인수강확인서] ${res.semKey}학기 ${res.picked.length}과목(${res.totalCr}학점) 정확한 분반 100% 반영 완료!</strong><br/><div class="mt-1 leading-relaxed">${itemsList.join(' · ')}</div><div class="mt-1.5 pt-1.5 border-t border-emerald-200/80 text-[#036B3F] font-bold">4자리 과목번호로 본인 분반·교수님·강의실·e-러닝까지 시간표에 정확히 적용되었습니다.</div>`;
+            transResult.classList.remove('hidden');
+            showToast(`${res.semKey}학기 개인수강확인서 ${res.picked.length}과목을 정확한 본인 분반으로 시간표에 반영했습니다!`);
+            return;
+          }
+        }
         const { matched, newlyAdded, pdfCourses } = applyTranscriptText(transInput.value);
         if (matched.length) {
           const extraNote = newlyAdded.length ? ` <span class="text-[#036B3F] font-bold">(목록 외 ${newlyAdded.length}개 과목 자동 신규 등록!)</span>` : '';
