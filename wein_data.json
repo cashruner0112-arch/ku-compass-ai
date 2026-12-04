@@ -1,0 +1,60 @@
+{
+  "updated_at": "2026-12-04 08:00 KST",
+  "source": "GitHub Actions (매일 08:00 KST 자동 수집 · WE人교육센터/심리상담센터/대학혁신지원사업단)",
+  "items": [
+    {
+      "id": "live_weinedu_handbook",
+      "title": "건국 인증 비교과 프로그램 핸드북 및 KUM 마일리지 안내",
+      "org": "WE人교육센터",
+      "category": "위인전 비교과",
+      "deadline": "2027-02-28",
+      "kum": 30,
+      "pillar": "practical",
+      "pillarLabel": "실천적 사회인",
+      "targetYears": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "domains": [
+        "eng",
+        "sw",
+        "biz",
+        "bio",
+        "hum",
+        "soc",
+        "custom"
+      ],
+      "summary": "인증 비교과 수료 시 KUM 마일리지 적립(인턴십 의무이수 대체·WE人학생역량인증·KU학생성장 장학 연계).",
+      "url": "https://weinedu.konkuk.ac.kr/weinedu/13087/subview.do"
+    },
+    {
+      "id": "live_counsel_group",
+      "title": "[위인전 비교과] 심리상담센터 집단상담·성격강점 워크숍 상시 모집",
+      "org": "심리상담센터",
+      "category": "위인전 비교과",
+      "deadline": "2026-12-31",
+      "kum": 30,
+      "pillar": "practical",
+      "pillarLabel": "실천적 사회인",
+      "targetYears": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "domains": [
+        "eng",
+        "sw",
+        "biz",
+        "bio",
+        "hum",
+        "soc",
+        "custom"
+      ],
+      "summary": "학습동기강화·대인관계향상·CST 성격강점검사 워크숍 수료 시 KUM 마일리지 30점 및 수료증 지급.",
+      "url": "https://counsel.konkuk.ac.kr/counsel/15138/subview.do"
+    }
+  ]
+}
