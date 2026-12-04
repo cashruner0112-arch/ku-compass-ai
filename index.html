@@ -6237,9 +6237,9 @@
     }
 
     function parseKonkukScheduleString(schedStr) {
-      const s = String(schedStr || '').trim();
-      if (!s || /e-?러닝|이러닝|온라인/i.test(s)) {
-        return { slots: [], room: /e-?러닝|이러닝/i.test(s) ? 'e-러닝' : '' };
+      const s = String(schedStr || '').replace(/e-\s*러닝/gi, 'e-러닝').trim();
+      if (!s || /e-?러닝|이러닝|온라인|e-?class|이클래스/i.test(s)) {
+        return { slots: [], room: /e-?러닝|이러닝|온라인|e-?class|이클래스/i.test(s) ? 'e-러닝' : '' };
       }
       const slots = [];
       const rooms = [];
@@ -6323,22 +6323,28 @@
         let afterIdx = crIdx + 1;
         if (afterIdx < fields.length && /^\d+(?:\.\d+)?$/.test(fields[afterIdx])) afterIdx++;
         const tail = fields.slice(afterIdx);
-        const schedParts = [];
-        const profParts = [];
-        let seenSched = false;
-        tail.forEach(tok => {
-          if (!seenSched && (/[월화수목금토]\s*\d{1,2}\s*[-~]\s*\d{1,2}/.test(tok) || /e-?러닝|이러닝|온라인/i.test(tok))) {
-            schedParts.push(tok);
-            seenSched = true;
-          } else if (seenSched && /^[월화수목금토]\s*\d{1,2}\s*[-~]\s*\d{1,2}/.test(tok)) {
-            schedParts.push(tok);
-          } else {
-            profParts.push(tok);
+        const tailJoined = tail.join(' ')
+          .replace(/\(\s*e\s*-\s*러닝\s*\)/gi, '(e-러닝)')
+          .replace(/e\s*-\s*러닝/gi, 'e-러닝')
+          .replace(/([월화수목금토])\s+(\d{1,2}\s*[-~]\s*\d{1,2})/g, '$1$2')
+          .replace(/\(\s+/g, '(')
+          .replace(/\s+\)/g, ')')
+          .replace(/\s+,/g, ',')
+          .trim();
+        let schedStr = '';
+        let profRaw = tailJoined;
+        if (/\(?e-러닝\)?|이러닝|온라인/i.test(tailJoined)) {
+          schedStr = '(e-러닝)';
+          profRaw = tailJoined.replace(/\(?\s*e-러닝\s*\)?|\(?\s*이러닝\s*\)?|\(?\s*온라인\s*\)?/gi, ' ').trim();
+        } else {
+          const schedMatches = tailJoined.match(/[월화수목금토]\s*\d{1,2}\s*[-~]\s*\d{1,2}(?:\s*\([^)]*\))?/g);
+          if (schedMatches && schedMatches.length) {
+            schedStr = schedMatches.join(', ');
+            profRaw = tailJoined.replace(/[월화수목금토]\s*\d{1,2}\s*[-~]\s*\d{1,2}(?:\s*\([^)]*\))?\s*,?/g, ' ').trim();
           }
-        });
-        const schedStr = schedParts.join(', ');
+        }
         const { slots, room } = parseKonkukScheduleString(schedStr);
-        const professor = profParts.join(' ').replace(/,\s+/g, ', ').trim();
+        const professor = profRaw.replace(/^[,\s]+|[,\s]+$/g, '').replace(/\s+,/g, ',').replace(/,\s*/g, ', ').trim();
         courses.push({
           secNum: cur.secNum,
           sectionCat: cur.sectionCat,
@@ -6382,7 +6388,7 @@
             existingCustom = {
               code: customCode,
               name: item.name,
-              category: cls.cat,
+              category: cls.category || item.sectionCat || '일선',
               credits: item.credits,
               year: gradeYear,
               isEng,
@@ -6390,7 +6396,7 @@
               geBadge: cls.geBadge,
               tracks: [],
               professor: item.professor || '',
-              room: item.room || '',
+              room: item.room || ((!item.slots || !item.slots.length) ? 'e-러닝' : ''),
               slots: item.slots || [],
               isCustom: true
             };
@@ -6582,7 +6588,8 @@
               credits: item.credits,
               year: state.year,
               tracks: [],
-              slots: [{ day: '금', periods: [8, 9] }],
+              room: 'e-러닝·시간미지정',
+              slots: [],
               isEng: isEngCourse,
               note: `취득학점확인원 PDF 자동 등록 (${cls.geBadge}${item.inProgress ? ' · 수강중' : ''})`
             });
