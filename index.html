@@ -1020,7 +1020,7 @@
           </table>
           <div id="tt-elearning-tray" class="hidden mt-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[11px] font-extrabold text-indigo-900">e-러닝 · 온라인 (시간 미지정) 과목</span>
+              <span class="text-[11px] font-extrabold text-indigo-900">e-클래스 · e-러닝 (온라인) 과목</span>
               <span id="tt-elearning-count" class="text-[10px] font-bold text-indigo-600"></span>
             </div>
             <div id="tt-elearning-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -1412,7 +1412,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v2.7</span></h3>
+          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v2.8</span></h3>
           <p class="text-xs text-slate-500 mt-0.5">종합정보시스템 취득학점확인원 텍스트를 붙여넣으면 이수 과목과 영어강의를 자동 체크합니다.</p>
         </div>
         <button id="btn-close-transcript" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
@@ -3600,6 +3600,16 @@
       return null;
     }
 
+    function isEclassCourse(c) {
+      if (!c) return false;
+      const rm = String(c.room || '').trim();
+      const hasSlots = Array.isArray(c.slots) && c.slots.length > 0;
+      if (/e-?\s*러닝|이러닝|온라인|e-?\s*class|이클래스|비대면/i.test(rm)) return true;
+      if (!hasSlots) return true;
+      if (/강의실\s*미정/i.test(rm)) return true;
+      return false;
+    }
+
     function getSelectedTimetableCourses() {
       const result = [];
       const seen = new Set();
@@ -5455,7 +5465,8 @@
 
       const cellMap = {};
       selectedCourses.forEach(c => {
-        c.slots.forEach(s => { s.periods.forEach(p => { cellMap[`${s.day}-${p}`] = c; }); });
+        if (isEclassCourse(c)) return;
+        (c.slots || []).forEach(s => { s.periods.forEach(p => { cellMap[`${s.day}-${p}`] = c; }); });
       });
 
       const periods18 = Array.from({ length: 18 }, (_, i) => i + 1);
@@ -5512,7 +5523,7 @@
             const secNum = String(c.code || '').includes('-') ? String(c.code).split('-')[1] : '';
             const prof = c.professor ? c.professor.split(/[,/]/)[0].trim() : '';
             const meta = [secNum, prof].filter(Boolean).join('·');
-            const noSlotTag = (!c.slots || !c.slots.length) ? ' (시간없음/온라인)' : '';
+            const noSlotTag = isEclassCourse(c) ? ' (e-클래스)' : '';
             return `<button type="button" data-tt-course="${c.code}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:border-[#036B3F] hover:bg-emerald-50/60 text-[10px] font-bold text-slate-700 transition"><span>${c.name}${noSlotTag}</span>${meta ? `<span class="text-slate-400 font-semibold">${meta}</span>` : ''}<span class="text-[#036B3F]">▾</span></button>`;
           }).join('');
         } else {
@@ -5524,14 +5535,15 @@
       const eList = document.getElementById('tt-elearning-list');
       const eCount = document.getElementById('tt-elearning-count');
       if (eTray && eList) {
-        const eCourses = selectedCourses.filter(c => !Array.isArray(c.slots) || c.slots.length === 0 || /e-?러닝|이러닝|온라인/i.test(c.room || ''));
+        const eCourses = selectedCourses.filter(c => isEclassCourse(c));
         if (eCourses.length) {
           const eCr = eCourses.reduce((a, c) => a + (Number(c.credits) || 0), 0);
           if (eCount) eCount.textContent = `${eCourses.length}과목 · ${eCr}학점`;
           eList.innerHTML = eCourses.map(c => {
             const secNum = String(c.code || '').includes('-') ? String(c.code).split('-')[1] : '';
             const prof = c.professor || '교수 미정';
-            const roomTag = c.room || 'e-러닝';
+            const rawRoom = String(c.room || '').trim();
+            const roomTag = (!rawRoom || /강의실\s*미정|시간미지정|e-?\s*러닝/i.test(rawRoom)) ? 'e-클래스' : rawRoom;
             return `
               <div data-tt-course="${c.code}" title="클릭하여 분반 확인 또는 시간표에서 제거" class="cursor-pointer rounded-xl border border-indigo-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 px-3 py-2 flex items-center justify-between gap-2 transition">
                 <div class="min-w-0">
@@ -7968,11 +7980,12 @@ ${buildSmartFallbackReply(q)}`
         }
 
         spList.innerHTML = rows.map(({ sec, isCurrent, conflict }) => {
-          const slotStr = formatSlotsCompact(sec.slots) || '시간 정보 없음';
+          const isEcl = isEclassCourse(sec);
+          const slotStr = isEcl ? (formatSlotsCompact(sec.slots) ? `e-클래스 (${formatSlotsCompact(sec.slots)})` : 'e-클래스 (온라인)') : (formatSlotsCompact(sec.slots) || '시간 정보 없음');
           const parts = String(sec.code || '').split('-');
           const secNum = parts.length > 1 ? parts[1] : sec.code;
           const profLabel = sec.professor || '교수 미정';
-          const roomLabel = sec.room || '강의실 미정';
+          const roomLabel = isEcl ? 'e-클래스' : (sec.room || '미배정');
           return `
             <div class="p-3 rounded-xl border ${isCurrent ? 'border-[#036B3F] bg-emerald-50/50' : (conflict ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-white hover:border-emerald-300')} flex items-center justify-between gap-3 transition">
               <div class="min-w-0 flex-1">
