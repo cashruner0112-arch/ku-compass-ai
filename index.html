@@ -1412,7 +1412,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v2.6</span></h3>
+          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v2.7</span></h3>
           <p class="text-xs text-slate-500 mt-0.5">종합정보시스템 취득학점확인원 텍스트를 붙여넣으면 이수 과목과 영어강의를 자동 체크합니다.</p>
         </div>
         <button id="btn-close-transcript" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
@@ -4139,12 +4139,57 @@
         if (data.exemptions) state.exemptions = { ...state.exemptions, ...data.exemptions };
         if (data.gpaSim) state.gpaSim = { ...state.gpaSim, ...data.gpaSim };
         if (Array.isArray(data.customCourses)) {
-          state.customCourses = data.customCourses.map(cc => {
+          const normC = s => String(s || '').split('(')[0].replace(/[\s·・_-]+/g, '').toLowerCase();
+          const cleaned = data.customCourses.map(cc => {
             if (cc && String(cc.note || '').includes('취득학점확인원') && Array.isArray(cc.slots) && cc.slots.length === 1 && cc.slots[0]?.day === '금' && JSON.stringify(cc.slots[0]?.periods) === '[8,9]') {
               return { ...cc, slots: [], room: cc.room || 'e-러닝·시간미지정' };
             }
             return cc;
           });
+          // Prefer official-code customCourses over ENROLL-* duplicates with the same normalized name
+          const byName = new Map();
+          const remap = new Map();
+          const deduped = [];
+          cleaned.forEach(cc => {
+            if (!cc || !cc.code) return;
+            const nk = normC(cc.name);
+            if (!nk) { deduped.push(cc); return; }
+            if (!byName.has(nk)) {
+              byName.set(nk, cc);
+              deduped.push(cc);
+            } else {
+              const prev = byName.get(nk);
+              const prevIsEnroll = String(prev.code).startsWith('ENROLL-');
+              const curIsEnroll = String(cc.code).startsWith('ENROLL-');
+              if (prevIsEnroll && !curIsEnroll) {
+                // Replace prev with official-code cc, preserving professor/room/slots
+                cc.professor = cc.professor || prev.professor || '';
+                cc.room = cc.room || prev.room || '';
+                if ((!cc.slots || !cc.slots.length) && prev.slots && prev.slots.length) cc.slots = prev.slots;
+                const idx = deduped.indexOf(prev);
+                if (idx >= 0) deduped[idx] = cc;
+                byName.set(nk, cc);
+                remap.set(prev.code, cc.code);
+              } else {
+                prev.professor = prev.professor || cc.professor || '';
+                prev.room = prev.room || cc.room || '';
+                if ((!prev.slots || !prev.slots.length) && cc.slots && cc.slots.length) prev.slots = cc.slots;
+                remap.set(cc.code, prev.code);
+              }
+            }
+          });
+          state.customCourses = deduped;
+          if (remap.size) {
+            state.completed = new Set([...state.completed].map(c => remap.get(c) || c));
+            state.timetable = new Set([...state.timetable].map(c => remap.get(c) || c));
+            if (state.timetablesBySem && typeof state.timetablesBySem === 'object') {
+              Object.keys(state.timetablesBySem).forEach(k => {
+                if (Array.isArray(state.timetablesBySem[k])) {
+                  state.timetablesBySem[k] = [...new Set(state.timetablesBySem[k].map(c => remap.get(c) || c))];
+                }
+              });
+            }
+          }
         }
         state.autoPriorRequired = Boolean(data.autoPriorRequired);
         return true;
@@ -6380,7 +6425,8 @@
         } else {
           // Register e-learning or unlisted section directly with parsed PDF slots/professor/room
           const customCode = `ENROLL-${semKey}-${item.secNum}`;
-          let existingCustom = state.customCourses.find(cc => cc.code === customCode);
+          let existingCustom = state.customCourses.find(cc => cc.code === customCode)
+            || state.customCourses.find(cc => norm(cc.name) === norm(item.name));
           const cls = mapKonkukPdfCategory(item.sectionCat, '', item.name);
           const isEng = /^[A-Za-z0-9\s&:,.-]+$/.test(item.name);
           if (!existingCustom) {
