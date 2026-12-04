@@ -3663,15 +3663,7 @@
           matches.push(sec);
         }
       });
-      if (!matches.length && targetName.length >= 3) {
-        pool.forEach(sec => {
-          const sn = normName(sec.name);
-          if ((sn.includes(targetName) || targetName.includes(sn)) && !seen.has(sec.code)) {
-            seen.add(sec.code);
-            matches.push(sec);
-          }
-        });
-      }
+
       if (!matches.some(m => m.code === course.code)) matches.unshift(course);
       return matches;
     }
@@ -6495,15 +6487,12 @@
         items.forEach(item => {
           const codeU = item.code.toUpperCase();
           const nameN = norm(item.name);
-          let cands = searchPool.filter(c => String(c.code || '').toUpperCase().startsWith(codeU));
+          let cands = searchPool.filter(c => {
+            const cu = String(c.code || '').toUpperCase();
+            return cu === codeU || cu.startsWith(codeU + '-');
+          });
           if (!cands.length && nameN.length >= 2) {
             cands = searchPool.filter(c => norm(c.name) === nameN);
-          }
-          if (!cands.length && nameN.length >= 3) {
-            cands = searchPool.filter(c => {
-              const cn = norm(c.name);
-              return cn.includes(nameN) || nameN.includes(cn);
-            });
           }
           if (!cands.length) {
             // Fallback to customCourse registered from PDF
