@@ -685,6 +685,8 @@
           </div>
         </div>
 
+        <div id="sim-pdf-sync-banner" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2"></div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Left: 8-Semester Credit Distribution -->
           <div class="lg:col-span-6 p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
@@ -1412,7 +1414,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v2.8</span></h3>
+          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v2.9</span></h3>
           <p class="text-xs text-slate-500 mt-0.5">종합정보시스템 취득학점확인원 텍스트를 붙여넣으면 이수 과목과 영어강의를 자동 체크합니다.</p>
         </div>
         <button id="btn-close-transcript" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
@@ -3883,7 +3885,12 @@
         semester: 2,
         currentGpa: 3.75,
         targetGpa: 4.00,
-        prevCredits: 18
+        prevCredits: 18,
+        pdfSynced: false,
+        pdfRegSems: 0,
+        pdfEarnedCredits: 0,
+        pdfInProgressCredits: 0,
+        pdfSemCredits: {}
       },
       customCourses: [],
       showGePackages: false,
@@ -5076,31 +5083,68 @@
         ).join('');
       }
 
-      // Render 8-Semester Graduation Simulator & GPA/Scholarship Calculator
+      // Render 8-Semester Graduation Simulator & GPA/Scholarship Calculator (PDF-Synced!)
       const semNum = Number(state.gpaSim.semester) || 2;
+      const pdfSemMap = (state.gpaSim && state.gpaSim.pdfSemCredits && typeof state.gpaSim.pdfSemCredits === 'object') ? state.gpaSim.pdfSemCredits : {};
+      const hasPdfSync = Boolean(state.gpaSim && state.gpaSim.pdfSynced && Object.keys(pdfSemMap).length);
+      const semLabels = ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2', '4-1', '4-2'];
+
       const completedSems = Math.max(0, (state.year - 1) * 2 + (semNum - 1));
-      const remainingSems = Math.max(1, 8 - completedSems);
+      const accountedSemCount = hasPdfSync
+        ? semLabels.filter(lbl => pdfSemMap[lbl] && pdfSemMap[lbl].credits > 0).length
+        : completedSems;
+      const remainingSems = Math.max(1, 8 - Math.max(completedSems, accountedSemCount));
       const remCredits = Math.max(0, creditInfo.rules.total - creditInfo.total);
       const avgPerSem = remCredits / remainingSems;
 
+      const simBanner = document.getElementById('sim-pdf-sync-banner');
+      if (simBanner) {
+        if (hasPdfSync) {
+          const earnedC = Number(state.gpaSim.pdfEarnedCredits) || 0;
+          const progC = Number(state.gpaSim.pdfInProgressCredits) || 0;
+          const regText = state.gpaSim.pdfRegSems ? `등록 ${state.gpaSim.pdfRegSems}학기 · ` : '';
+          const creditBreakdown = progC > 0
+            ? `기취득 ${earnedC}학점 + 수강중 ${progC}학점 (합계 ${earnedC + progC}학점)`
+            : `기취득 ${earnedC || creditInfo.total}학점`;
+          simBanner.innerHTML = `
+            <div>
+              <span class="font-extrabold text-[#036B3F]">[PDF 자동 연동 완료]</span>
+              <span class="font-semibold ml-1">${regText}${creditBreakdown} · 직전학기 ${state.gpaSim.prevCredits}학점 자동 반영</span>
+              <div class="text-[11px] text-slate-600 mt-0.5">취득학점확인원에는 평점(GPA)이 표기되지 않아 <strong>현재 누적 평점</strong>만 직접 입력하시면 목표 졸업 평점과 장학금 기준이 즉시 계산됩니다.</div>
+            </div>
+          `;
+          simBanner.classList.remove('hidden');
+        } else {
+          simBanner.classList.add('hidden');
+        }
+      }
+
       document.getElementById('sim-semester-select').value = String(semNum);
       const semVerdict = document.getElementById('sim-semester-verdict');
+      const syncPrefix = hasPdfSync ? 'PDF 실이수 반영 기준, ' : '';
       if (remCredits === 0) {
         semVerdict.className = 'text-xs p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 font-bold ku-text';
         semVerdict.textContent = '🎓 축하합니다! 졸업 기준 학점을 모두 충족했습니다.';
       } else if (avgPerSem <= 18) {
         semVerdict.className = 'text-xs p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 font-semibold text-emerald-900';
-        semVerdict.textContent = `✅ 정상 졸업 안정권: 남은 ${remainingSems}개 학기 동안 학기당 평균 ${avgPerSem.toFixed(1)}학점 수강 시 8학기 내 졸업 가능합니다. (잔여 ${remCredits}학점)`;
+        semVerdict.textContent = `✅ 정상 졸업 안정권: ${syncPrefix}남은 ${remainingSems}개 학기 동안 학기당 평균 ${avgPerSem.toFixed(1)}학점 수강 시 8학기 내 졸업 가능합니다. (잔여 ${remCredits}학점)`;
       } else if (avgPerSem <= 21) {
         semVerdict.className = 'text-xs p-2.5 rounded-lg bg-amber-50 border border-amber-200 font-semibold text-amber-900';
-        semVerdict.textContent = `⚠️ 수강 부담 높음: 남은 ${remainingSems}개 학기 동안 평균 ${avgPerSem.toFixed(1)}학점(계절학기 병행 권장)이 필요합니다. (잔여 ${remCredits}학점)`;
+        semVerdict.textContent = `⚠️ 수강 부담 높음: ${syncPrefix}남은 ${remainingSems}개 학기 동안 평균 ${avgPerSem.toFixed(1)}학점(계절학기 병행 권장)이 필요합니다. (잔여 ${remCredits}학점)`;
       } else {
         semVerdict.className = 'text-xs p-2.5 rounded-lg bg-rose-50 border border-rose-200 font-bold text-rose-900';
-        semVerdict.textContent = `🚨 초과학기 위험: 남은 ${remainingSems}개 학기 평균 ${avgPerSem.toFixed(1)}학점으로 최대 수강학점(21학점)을 초과합니다. 계절학기 활용이 필수입니다!`;
+        semVerdict.textContent = `🚨 초과학기 위험: ${syncPrefix}남은 ${remainingSems}개 학기 평균 ${avgPerSem.toFixed(1)}학점으로 최대 수강학점(21학점)을 초과합니다. 계절학기 활용이 필수입니다!`;
       }
 
-      const semLabels = ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2', '4-1', '4-2'];
       document.getElementById('sim-semester-bars').innerHTML = semLabels.map((lbl, idx) => {
+        const pdfEntry = pdfSemMap[lbl];
+        if (pdfEntry && pdfEntry.credits > 0) {
+          const isProg = Boolean(pdfEntry.inProgress);
+          const cls = isProg
+            ? 'ku-green text-white border-[#036B3F]'
+            : 'bg-emerald-100/80 border-emerald-300 ku-text';
+          return `<div class="p-1.5 rounded-lg border text-center ${cls}"><div class="text-[10px] font-extrabold">${lbl}</div><div class="text-[10px] font-bold mt-0.5">${pdfEntry.credits}학점</div><div class="text-[9px] opacity-85">${isProg ? '수강중' : '완료'}</div></div>`;
+        }
         const isPast = idx < completedSems;
         const isCurrent = idx === completedSems;
         const plannedC = isPast ? '완료' : `${Math.min(21, Math.ceil(avgPerSem))}학점`;
@@ -6495,6 +6539,19 @@
         state.timetable = new Set(picked.map(c => c.code));
         state.lastAiReason = state.ttReasonBySem[slotKey];
       }
+      // Sync 8-semester simulator with enroll cert semester credits
+      if (state.gpaSim) {
+        if (!state.gpaSim.pdfSemCredits || typeof state.gpaSim.pdfSemCredits !== 'object') state.gpaSim.pdfSemCredits = {};
+        const termNum = Number(String(semKey).split('-')[1]) || 2;
+        const semLbl = `${gradeYear}-${termNum}`;
+        state.gpaSim.pdfSemCredits[semLbl] = { credits: totalCr, inProgress: true };
+        state.gpaSim.semester = termNum;
+        state.gpaSim.pdfSynced = true;
+        const prevEntry = termNum === 2
+          ? state.gpaSim.pdfSemCredits[`${gradeYear}-1`]
+          : (gradeYear > 1 ? state.gpaSim.pdfSemCredits[`${gradeYear - 1}-2`] : null);
+        if (prevEntry && prevEntry.credits > 0) state.gpaSim.prevCredits = prevEntry.credits;
+      }
       saveStateToStorage();
       renderAll();
       return { semKey, gradeYear, picked, totalCr, exactMatchedCount };
@@ -6658,6 +6715,45 @@
           if (isEngCourse) engMatched++;
         });
         if (engMatched >= getPrimaryRules().englishCourses) state.gates.english = true;
+        // Sync 8-Semester Graduation Simulator & Scholarship Checker from 취득학점확인원 PDF
+        if (state.gpaSim) {
+          const semMap = {};
+          let earnedSum = 0;
+          let inProgSum = 0;
+          let maxYr = 1;
+          let maxTermForMaxYr = 1;
+          pdfCourses.forEach(item => {
+            const yr = Math.min(4, Math.max(1, Number(item.gradeYear) || 1));
+            const term = Number(String(item.semKey || '').split('-')[1]) || 1;
+            const lbl = `${yr}-${term}`;
+            if (!semMap[lbl]) semMap[lbl] = { credits: 0, inProgress: false };
+            semMap[lbl].credits += Number(item.credits) || 0;
+            if (item.inProgress) {
+              semMap[lbl].inProgress = true;
+              inProgSum += Number(item.credits) || 0;
+            } else {
+              earnedSum += Number(item.credits) || 0;
+            }
+            if (yr > maxYr || (yr === maxYr && term > maxTermForMaxYr)) {
+              maxYr = yr;
+              maxTermForMaxYr = term;
+            }
+          });
+          const regM = String(rawText || '').match(/등록학기\s*[:：]\s*(\d+)/);
+          const regSems = regM ? parseInt(regM[1], 10) : Object.keys(semMap).length;
+          // Pick most recent completed semester's credits for 직전학기 이수학점 (scholarship checker)
+          const completedKeys = Object.keys(semMap).filter(k => !semMap[k].inProgress && semMap[k].credits > 0).sort();
+          const latestCompleted = completedKeys.length ? semMap[completedKeys[completedKeys.length - 1]] : null;
+          state.gpaSim.pdfSynced = true;
+          state.gpaSim.pdfRegSems = regSems;
+          state.gpaSim.pdfEarnedCredits = earnedSum;
+          state.gpaSim.pdfInProgressCredits = inProgSum;
+          state.gpaSim.pdfSemCredits = semMap;
+          state.gpaSim.semester = maxTermForMaxYr;
+          if (latestCompleted) {
+            state.gpaSim.prevCredits = latestCompleted.credits;
+          }
+        }
         return { matched, newlyAdded, pdfCourses };
       }
 
@@ -8599,7 +8695,7 @@ ${buildSmartFallbackReply(q)}`
       document.getElementById('btn-reset-storage').addEventListener('click', () => {
         try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
         state.exemptions = { foreignLangWaived: false, foreignLangLabel: '', volunteerWaived: false, exchangeEngCount: 0, engExemptDept: false };
-        state.gpaSim = { semester: 2, currentGpa: 3.75, targetGpa: 4.00, prevCredits: 18 };
+        state.gpaSim = { semester: 2, currentGpa: 3.75, targetGpa: 4.00, prevCredits: 18, pdfSynced: false, pdfRegSems: 0, pdfEarnedCredits: 0, pdfInProgressCredits: 0, pdfSemCredits: {} };
         applyDeptAndPreset('ee', 1, true);
         showToast('저장된 데이터를 초기 데모 상태로 되돌렸습니다.');
       });
