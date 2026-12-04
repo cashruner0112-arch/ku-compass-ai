@@ -1414,7 +1414,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v3.1</span></h3>
+          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v3.2</span></h3>
           <p class="text-xs text-slate-500 mt-0.5">종합정보시스템 취득학점확인원 텍스트를 붙여넣으면 이수 과목과 영어강의를 자동 체크합니다.</p>
         </div>
         <button id="btn-close-transcript" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
@@ -4197,7 +4197,31 @@
               }
             }
           });
-          state.customCourses = deduped;
+          // Also collapse customCourses (including TT_* / ENROLL-* / PDF duplicates) that already exist in COMMON_GE_COURSES or dept.courses
+          const canonList = [...COMMON_GE_COURSES, ...((DEPARTMENTS[state.deptId] && DEPARTMENTS[state.deptId].courses) || [])];
+          const normFull = s => String(s || '').replace(/[\s·・_-]+/g, '').toLowerCase();
+          const finalCustom = [];
+          deduped.forEach(cc => {
+            const cFull = normFull(cc.name);
+            const cBase = normC(cc.name);
+            const cCodeBase = String(cc.code || '').replace(/^TT_/, '').split('-')[0].toUpperCase();
+            const canonHit = canonList.find(can => {
+              const canCodeBase = String(can.code || '').split('-')[0].toUpperCase();
+              if (cCodeBase.length >= 6 && canCodeBase === cCodeBase) return true;
+              if (normFull(can.name) === cFull) return true;
+              if (cBase === '신입생세미나' && normC(can.name) === '신입생세미나') {
+                const isKuFree = cFull.includes('ku자유') || (state.userProfile && state.userProfile.origin === 'ku_free');
+                return isKuFree ? can.code === 'GE-CA02' : can.code === 'BKSA-SEM2';
+              }
+              return false;
+            });
+            if (canonHit) {
+              remap.set(cc.code, canonHit.code);
+            } else {
+              finalCustom.push(cc);
+            }
+          });
+          state.customCourses = finalCustom;
           if (remap.size) {
             state.completed = new Set([...state.completed].map(c => remap.get(c) || c));
             state.timetable = new Set([...state.timetable].map(c => remap.get(c) || c));
@@ -5206,7 +5230,18 @@
         </div>
       `;
 
-      const allPool = [...(state.customCourses || []), ...dept.courses, ...COMMON_GE_COURSES];
+      const rawAllPool = [...(state.customCourses || []), ...dept.courses, ...COMMON_GE_COURSES];
+      const seenChecklistNames = new Set();
+      const userOrigin = (state.userProfile && state.userProfile.origin) || 'ku_free';
+      const allPool = rawAllPool.filter(c => {
+        if (!c || !c.code) return false;
+        if (c.code === 'BKSA-SEM2' && userOrigin === 'ku_free' && !state.completed.has(c.code)) return false;
+        if (c.code === 'GE-CA02' && userOrigin === 'college_free' && !state.completed.has(c.code)) return false;
+        const nk = String(c.name || '').replace(/[\s·・_-]+/g, '').toLowerCase();
+        if (seenChecklistNames.has(nk)) return false;
+        seenChecklistNames.add(nk);
+        return true;
+      });
       const qSearch = (state.courseSearch || '').trim().toLowerCase();
 
       const filtered = allPool.filter(c => {
@@ -6154,7 +6189,11 @@
       }
       const dept = getDept();
       const canonicalPool = [...(dept.courses || []), ...COMMON_GE_COURSES, ...(state.customCourses || [])];
+      const normFull = s => String(s || '').replace(/[\s·・_-]+/g, '').toLowerCase();
+      const normBase = s => String(s || '').split('(')[0].replace(/[\s·・_-]+/g, '').toLowerCase();
       const byCode = new Map(canonicalPool.map(c => [c.code, c]));
+      const byBaseCode = new Map(canonicalPool.map(c => [String(c.code || '').split('-')[0].toUpperCase(), c]));
+      const byFullName = new Map(canonicalPool.map(c => [normFull(c.name), c]));
       const byNormName = new Map(canonicalPool.map(c => [normalizeCourseNameSimple(c.name), c]));
 
       let addedCount = 0;
@@ -6162,7 +6201,14 @@
       selected.forEach(c => {
         let targetCode = c.code;
         if (!byCode.has(targetCode)) {
-          const matched = byNormName.get(normalizeCourseNameSimple(c.name));
+          const cBaseCode = String(c.code || '').split('-')[0].toUpperCase();
+          let matched = (cBaseCode.length >= 6 ? byBaseCode.get(cBaseCode) : null)
+            || byFullName.get(normFull(c.name))
+            || byNormName.get(normalizeCourseNameSimple(c.name));
+          if (!matched && normBase(c.name) === '신입생세미나') {
+            const preferCode = (normFull(c.name).includes('ku자유') || (state.userProfile && state.userProfile.origin === 'ku_free')) ? 'GE-CA02' : 'BKSA-SEM2';
+            matched = byCode.get(preferCode) || null;
+          }
           if (matched) {
             targetCode = matched.code;
           } else {
