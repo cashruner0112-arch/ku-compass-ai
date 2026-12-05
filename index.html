@@ -696,7 +696,9 @@
                 <span class="text-slate-500 font-semibold">현재 학기:</span>
                 <select id="sim-semester-select" class="font-bold px-2 py-1 rounded-md border border-slate-200 bg-white">
                   <option value="1">1학기 진행중</option>
+                  <option value="1.5">1학기 수강완료</option>
                   <option value="2" selected>2학기 진행중</option>
+                  <option value="2.5">2학기 수강완료</option>
                 </select>
               </div>
             </div>
@@ -1414,7 +1416,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v3.2</span></h3>
+          <h3 class="text-sm font-extrabold text-slate-900">건국대 취득학점 · 개인수강확인서 자동 입력 <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-[#036B3F]">v3.3</span></h3>
           <p class="text-xs text-slate-500 mt-0.5">종합정보시스템 취득학점확인원 텍스트를 붙여넣으면 이수 과목과 영어강의를 자동 체크합니다.</p>
         </div>
         <button id="btn-close-transcript" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
@@ -5115,7 +5117,8 @@
       const hasPdfSync = Boolean(state.gpaSim && state.gpaSim.pdfSynced && Object.keys(pdfSemMap).length);
       const semLabels = ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2', '4-1', '4-2'];
 
-      const completedSems = Math.max(0, (state.year - 1) * 2 + (semNum - 1));
+      const isInBreak = semNum === 1.5 || semNum === 2.5;
+      const completedSems = Math.max(0, (state.year - 1) * 2 + (semNum >= 2.5 ? 2 : (semNum >= 1.5 ? 1 : 0)));
       const accountedSemCount = hasPdfSync
         ? semLabels.filter(lbl => pdfSemMap[lbl] && pdfSemMap[lbl].credits > 0).length
         : completedSems;
@@ -5171,20 +5174,21 @@
 
       document.getElementById('sim-semester-bars').innerHTML = semLabels.map((lbl, idx) => {
         const pdfEntry = pdfSemMap[lbl];
+        const isFinished = idx < completedSems;
         if (pdfEntry && pdfEntry.credits > 0) {
-          const isProg = Boolean(pdfEntry.inProgress);
-          const cls = isProg
-            ? 'ku-green text-white border-[#036B3F]'
-            : 'bg-emerald-100/80 border-emerald-300 ku-text';
-          return `<div class="p-1.5 rounded-lg border text-center ${cls}"><div class="text-[10px] font-extrabold">${lbl}</div><div class="text-[10px] font-bold mt-0.5">${pdfEntry.credits}학점</div><div class="text-[9px] opacity-85">${isProg ? '수강중' : '완료'}</div></div>`;
+          const isDone = isFinished || !pdfEntry.inProgress;
+          const cls = isDone
+            ? 'bg-emerald-100/80 border-emerald-300 ku-text'
+            : 'ku-green text-white border-[#036B3F]';
+          return `<div class="p-1.5 rounded-lg border text-center ${cls}"><div class="text-[10px] font-extrabold">${lbl}</div><div class="text-[10px] font-bold mt-0.5">${pdfEntry.credits}학점</div><div class="text-[9px] font-bold opacity-90">${isDone ? '수강완료' : '수강중'}</div></div>`;
         }
-        const isPast = idx < completedSems;
-        const isCurrent = idx === completedSems;
-        const plannedC = isPast ? '완료' : `${Math.min(21, Math.ceil(avgPerSem))}학점`;
-        const cls = isPast
-          ? 'bg-emerald-100/80 border-emerald-300 ku-text'
-          : (isCurrent ? 'ku-green text-white border-[#036B3F]' : 'bg-white border-slate-200 text-slate-700');
-        return `<div class="p-1.5 rounded-lg border text-center ${cls}"><div class="text-[10px] font-extrabold">${lbl}</div><div class="text-[10px] font-semibold mt-0.5">${plannedC}</div></div>`;
+        const isCurrent = !isInBreak && idx === completedSems;
+        if (isFinished) {
+          return `<div class="p-1.5 rounded-lg border text-center bg-emerald-100/80 border-emerald-300 ku-text"><div class="text-[10px] font-extrabold">${lbl}</div><div class="text-[10px] font-bold mt-0.5">수강완료</div></div>`;
+        }
+        const plannedC = `${Math.min(21, Math.ceil(avgPerSem))}학점`;
+        const cls = isCurrent ? 'ku-green text-white border-[#036B3F]' : 'bg-white border-slate-200 text-slate-700';
+        return `<div class="p-1.5 rounded-lg border text-center ${cls}"><div class="text-[10px] font-extrabold">${lbl}</div><div class="text-[10px] font-semibold mt-0.5">${plannedC}</div><div class="text-[9px] opacity-80">${isCurrent ? '수강중' : '예정'}</div></div>`;
       }).join('');
 
       // GPA & Scholarship Calculation
