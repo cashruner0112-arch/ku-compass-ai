@@ -3998,7 +3998,7 @@
             c._majorRole = 'primary';
             matchedMajor.push(c);
           }
-        } else if (c.category === '기교' || c.category === '심교' || c.category === '지필') {
+        } else if (c.category === '기교' || c.category === '심교' || c.category === '지필' || /신입생세미나/.test(c.name || '')) {
           matchedGe.push(c);
         }
       });

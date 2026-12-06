@@ -1,66 +1,66 @@
 {
   "updated_at": "2026-12-04 KST",
-  "total_courses": 23154,
+  "total_courses": 24433,
   "semesters": [
     {
       "semester": "2026-2",
-      "count": 2229,
+      "count": 2333,
       "file": "data/timetable_2026-2.json",
-      "bytes": 495073
+      "bytes": 518177
     },
     {
       "semester": "2026-1",
-      "count": 2491,
+      "count": 2609,
       "file": "data/timetable_2026-1.json",
-      "bytes": 555469
+      "bytes": 580777
     },
     {
       "semester": "2025-2",
-      "count": 2165,
+      "count": 2277,
       "file": "data/timetable_2025-2.json",
-      "bytes": 479090
+      "bytes": 503636
     },
     {
       "semester": "2025-1",
-      "count": 2484,
+      "count": 2604,
       "file": "data/timetable_2025-1.json",
-      "bytes": 550765
+      "bytes": 574961
     },
     {
       "semester": "2024-2",
-      "count": 2135,
+      "count": 2246,
       "file": "data/timetable_2024-2.json",
-      "bytes": 475454
+      "bytes": 497577
     },
     {
       "semester": "2024-1",
-      "count": 2398,
+      "count": 2514,
       "file": "data/timetable_2024-1.json",
-      "bytes": 545426
+      "bytes": 568012
     },
     {
       "semester": "2023-2",
-      "count": 2175,
+      "count": 2306,
       "file": "data/timetable_2023-2.json",
-      "bytes": 492197
+      "bytes": 517826
     },
     {
       "semester": "2023-1",
-      "count": 2447,
+      "count": 2632,
       "file": "data/timetable_2023-1.json",
-      "bytes": 564462
+      "bytes": 600192
     },
     {
       "semester": "2022-2",
-      "count": 2172,
+      "count": 2300,
       "file": "data/timetable_2022-2.json",
-      "bytes": 507451
+      "bytes": 532669
     },
     {
       "semester": "2022-1",
-      "count": 2458,
+      "count": 2612,
       "file": "data/timetable_2022-1.json",
-      "bytes": 580321
+      "bytes": 609049
     }
   ]
 }
