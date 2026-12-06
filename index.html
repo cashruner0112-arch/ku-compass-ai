@@ -3998,7 +3998,7 @@
             c._majorRole = 'primary';
             matchedMajor.push(c);
           }
-        } else if (c.category === '기교' || c.category === '심교' || c.category === '지필' || /신입생세미나/.test(c.name || '')) {
+        } else if (c.category === '기교' || c.category === '심교' || c.category === '지필' || /신입생세미나/.test(c.name || '') || isEclassCourse(c)) {
           matchedGe.push(c);
         }
       });
@@ -4132,15 +4132,16 @@
       if (Array.isArray(liveSemesterCache[targetSem]) && liveSemesterCache[targetSem].length) {
         return liveSemesterCache[targetSem];
       }
+      const bust = 'v=20261207b';
       const urls = [
-        `./data/timetable_${targetSem}.json`,
-        `./timetable_${targetSem}.json`,
-        `${TIMETABLE_REMOTE_ROOT}/data/timetable_${targetSem}.json`,
-        `${TIMETABLE_REMOTE_ROOT}/timetable_${targetSem}.json`
+        `./data/timetable_${targetSem}.json?${bust}`,
+        `./timetable_${targetSem}.json?${bust}`,
+        `${TIMETABLE_REMOTE_ROOT}/data/timetable_${targetSem}.json?${bust}`,
+        `${TIMETABLE_REMOTE_ROOT}/timetable_${targetSem}.json?${bust}`
       ];
       for (const url of urls) {
         try {
-          const res = await fetch(url, { cache: 'default' });
+          const res = await fetch(url, { cache: 'no-cache' });
           if (!res.ok) continue;
           const data = await res.json();
           const expanded = (data.courses || []).map(expandCompactCourse);
@@ -4964,11 +4965,13 @@
     }
 
     function checkSlotConflict(candidateCourse, currentSet) {
-      if (!candidateCourse || !Array.isArray(candidateCourse.slots)) return null;
+      if (!candidateCourse || !Array.isArray(candidateCourse.slots) || !candidateCourse.slots.length) return null;
+      if (typeof isEclassCourse === 'function' && isEclassCourse(candidateCourse)) return null;
       for (const code of currentSet) {
         if (code === candidateCourse.code) continue;
         const existing = findTimetableCourseByCode(code);
-        if (!existing || !Array.isArray(existing.slots)) continue;
+        if (!existing || !Array.isArray(existing.slots) || !existing.slots.length) continue;
+        if (typeof isEclassCourse === 'function' && isEclassCourse(existing)) continue;
         for (const s1 of candidateCourse.slots) {
           for (const s2 of existing.slots) {
             if (s1.day === s2.day && s1.periods.some(p => s2.periods.includes(p))) return existing;
@@ -10028,7 +10031,12 @@ ${buildSmartFallbackReply(q)}`
           const conflict = checkSlotConflict(course, state.timetable);
           if (conflict) { showToast(`시간 충돌: ${conflict.name}`); return; }
           state.timetable.add(code);
+          if (isEclassCourse(course)) {
+            showToast(`"${course.name}" 과목을 시간표 하단 e-클래스 영역에 추가했습니다.`);
+          }
         }
+        syncCurrentTimetableToMap();
+        saveStateToStorage();
         renderAll();
       });
 
