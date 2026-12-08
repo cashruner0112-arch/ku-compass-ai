@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     html, body {
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
     }
     body {
@@ -83,7 +83,7 @@
   <div class="min-h-screen flex">
 
     <!-- Left Quiet Sidebar -->
-    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 lg:w-64 lg:sticky lg:top-0 lg:h-screen bg-[#F7F8FA] border-r border-slate-200/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out no-print">
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 lg:h-screen bg-[#F7F8FA] border-r border-slate-200/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out no-print">
       <div class="flex flex-col flex-1 min-h-0 overflow-y-auto p-3.5 space-y-4">
         <!-- Brand Row -->
         <div class="flex items-center justify-between gap-2 px-1.5 pt-0.5">
@@ -247,7 +247,7 @@
     </aside>
 
     <!-- Right Calm Workspace -->
-    <div class="flex-1 min-w-0 flex flex-col">
+    <div class="flex-1 min-w-0 flex flex-col lg:pl-64 print:pl-0">
 
       <!-- Linear-Style Minimal Breadcrumb Header -->
       <header class="bg-white border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
