@@ -56,10 +56,13 @@
         <div class="w-7 h-7 rounded-lg ku-green text-white flex items-center justify-center font-black text-xs shrink-0">KU</div>
         <span class="text-sm font-extrabold tracking-tight text-slate-900 truncate">KU-Compass AI</span>
       </div>
-      <button id="btn-mobile-transcript" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg ku-green text-white text-[11px] font-bold">
-        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-        <span>확인원 입력</span>
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-mobile-demo-mode" type="button" class="shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">데모</button>
+        <button id="btn-mobile-transcript" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg ku-green text-white text-[11px] font-bold">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          <span>확인원 입력</span>
+        </button>
+      </div>
     </div>
     <!-- Mobile 1-Line Quick Page Strip -->
     <nav class="px-2 pb-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar text-[11px]">
@@ -263,6 +266,9 @@
           </div>
         </div>
         <div class="hidden sm:flex items-center gap-2">
+          <button id="btn-header-demo-mode" type="button" title="예시 데이터로 데모 체험 (언제든 복구 가능)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+            <span>데모 체험</span>
+          </button>
           <button id="btn-header-transcript" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ku-green ku-green-hover text-white text-xs font-bold shadow-xs transition">
             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
             <span>취득학점확인원 자동 입력</span>
@@ -2114,8 +2120,8 @@
             <span>내 맞춤 대시보드 입장하기</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
-          <button type="button" id="btn-quick-demo-login" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
-            빠른 체험: 1학년 KU자유전공 → 전기전자공학부로 바로 보기
+          <button type="button" id="btn-login-rich-demo" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            데모 체험
           </button>
         </div>
       </form>
@@ -2331,32 +2337,43 @@
 
   <!-- Community Feedback & Bug Report Modal (에브리타임 실사용자 피드백·버그 제보) -->
   <div id="feedback-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full my-auto shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="bg-white rounded-2xl max-w-lg w-full my-auto shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-sm font-extrabold text-slate-900">문의 · 버그 제보 &amp; 학과 추가 요청</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 ku-text">실사용자 피드백</span>
+            <h3 class="text-sm font-extrabold text-slate-900">문의 · 버그 제보</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 ku-text">비로그인 바로 접수</span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-0.5">발견한 오류나 빠진 학과·과목을 알려주시면 빠르게 반영해 드립니다.</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">별도 로그인 없이 바로 전송돼요. 오류나 빠진 과목·학과를 알려주시면 빠르게 반영합니다.</p>
         </div>
         <button id="btn-close-feedback" type="button" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+      <div class="p-5 overflow-y-auto space-y-3.5 text-xs">
         <div class="space-y-1.5">
           <label class="font-bold text-slate-700">제보 유형</label>
-          <div id="fb-type-group" class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-fb-type="버그 제보" class="fb-type-btn px-3 py-2 rounded-xl border font-bold ku-green text-white border-[#036B3F] transition">버그 제보</button>
-            <button type="button" data-fb-type="학과·과목 추가 요청" class="fb-type-btn px-3 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">학과·과목 추가 요청</button>
-            <button type="button" data-fb-type="기능 개선 제안" class="fb-type-btn px-3 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">기능 개선 제안</button>
-            <button type="button" data-fb-type="사용 후기 (설문)" class="fb-type-btn px-3 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">사용 후기 (설문)</button>
+          <div id="fb-type-group" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-fb-type="버그 제보" class="fb-type-btn px-2.5 py-2 rounded-xl border font-bold ku-green text-white border-[#036B3F] transition">버그 제보</button>
+            <button type="button" data-fb-type="학과·과목 요청" class="fb-type-btn px-2.5 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">학과·과목 요청</button>
+            <button type="button" data-fb-type="기능 제안" class="fb-type-btn px-2.5 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">기능 제안</button>
+            <button type="button" data-fb-type="사용 후기" class="fb-type-btn px-2.5 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition">사용 후기</button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+        <div class="space-y-1.5">
+          <label class="font-bold text-slate-700">빠른 태그 <span class="font-normal text-slate-400">(눌러서 바로 채우기)</span></label>
+          <div id="fb-quick-tags" class="flex flex-wrap gap-1.5">
+            <button type="button" data-quick-tag="과목 누락" class="fb-quick-tag px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:border-emerald-400 hover:bg-emerald-50 text-[11px] font-semibold text-slate-600 transition">+ 과목 누락</button>
+            <button type="button" data-quick-tag="졸업요건 오차" class="fb-quick-tag px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:border-emerald-400 hover:bg-emerald-50 text-[11px] font-semibold text-slate-600 transition">+ 졸업요건 오차</button>
+            <button type="button" data-quick-tag="시간표 오류" class="fb-quick-tag px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:border-emerald-400 hover:bg-emerald-50 text-[11px] font-semibold text-slate-600 transition">+ 시간표 오류</button>
+            <button type="button" data-quick-tag="모바일 화면 깨짐" class="fb-quick-tag px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:border-emerald-400 hover:bg-emerald-50 text-[11px] font-semibold text-slate-600 transition">+ 모바일 화면 깨짐</button>
+            <button type="button" data-quick-tag="e-러닝·교양" class="fb-quick-tag px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:border-emerald-400 hover:bg-emerald-50 text-[11px] font-semibold text-slate-600 transition">+ e-러닝·교양</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
           <span class="font-bold text-slate-700">현재 앱 만족도</span>
           <div id="fb-stars" class="flex items-center gap-1">
             <button type="button" data-star="1" class="fb-star text-lg leading-none text-amber-400 hover:scale-110 transition">★</button>
@@ -2368,25 +2385,27 @@
           </div>
         </div>
 
-        <div class="space-y-1.5">
+        <div class="space-y-1">
           <label for="fb-title" class="font-bold text-slate-700">한 줄 요약</label>
-          <input id="fb-title" type="text" placeholder="예: 취득학점확인원에서 교양 과목 1개가 누락됨 / ○○학과 추가 요청" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#036B3F]" />
+          <input id="fb-title" type="text" placeholder="예: 2026-2 ○○ 과목이 안 떠요 / △△학과 졸업학점 확인 요청" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#036B3F]" />
         </div>
-        <div class="space-y-1.5">
+        <div class="space-y-1">
           <label for="fb-body" class="font-bold text-slate-700">상세 내용</label>
           <textarea id="fb-body" rows="4" placeholder="어떤 화면에서 어떤 문제가 생겼는지, 또는 추가되었으면 하는 기능을 편하게 적어주세요." class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#036B3F]"></textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div class="space-y-1">
-            <label for="fb-contact" class="font-bold text-slate-700">닉네임/연락처 (선택)</label>
-            <input id="fb-contact" type="text" placeholder="에타 닉네임 또는 이메일" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#036B3F]" />
+            <label for="fb-contact" class="font-bold text-slate-700">답변 받을 연락처 (선택)</label>
+            <input id="fb-contact" type="text" placeholder="이메일 또는 에타 닉네임" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#036B3F]" />
           </div>
           <label class="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200/70 cursor-pointer self-end">
             <input id="fb-include-env" type="checkbox" checked class="rounded text-[#036B3F] focus:ring-[#036B3F]" />
-            <span class="text-[11px] font-semibold text-slate-700">현재 학과·학년·기기 정보 자동 첨부</span>
+            <span class="text-[11px] font-semibold text-slate-700">학과·학번·화면 정보 자동 첨부</span>
           </label>
         </div>
+
+        <div id="fb-submit-result" class="hidden p-3 rounded-xl text-[11px] leading-relaxed"></div>
 
         <div id="fb-local-status" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-[11px]">
           <span id="fb-local-count" class="font-semibold text-slate-600"></span>
@@ -2394,15 +2413,31 @@
         </div>
       </div>
 
-      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-        <button id="btn-copy-feedback" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
-          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-          <span>내용 복사 (에타·메일용)</span>
-        </button>
-        <button id="btn-submit-github-issue" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ku-green ku-green-hover text-white text-xs font-extrabold shadow-xs transition">
-          <i data-lucide="send" class="w-3.5 h-3.5"></i>
-          <span>GitHub 이슈로 바로 제보 →</span>
-        </button>
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 space-y-2">
+        <div class="flex items-center gap-2">
+          <button id="btn-send-feedback-direct" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl ku-green ku-green-hover text-white text-xs font-extrabold shadow-xs transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span id="btn-send-feedback-label">로그인 없이 바로 보내기</span>
+          </button>
+          <button id="btn-send-feedback-email" type="button" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 ku-text text-xs font-bold transition" title="기본 메일 앱으로 보내기">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+            <span>메일 앱</span>
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <button id="btn-copy-feedback" type="button" class="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-semibold transition">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span>내용 복사 (에타 댓글·쪽지용)</span>
+          </button>
+          <div class="flex items-center gap-3">
+            <button id="btn-open-google-form" type="button" class="hidden inline-flex items-center gap-1 ku-text hover:underline font-bold">
+              <span>구글 폼으로 접수 ↗</span>
+            </button>
+            <button id="btn-submit-github-issue" type="button" class="inline-flex items-center gap-1 text-slate-400 hover:text-slate-700 font-semibold transition">
+              <span>GitHub 이슈 ↗</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -10854,16 +10889,6 @@ ${buildSmartFallbackReply(q)}`
         showToast(`${nameVal}님(${admitVal} 요람 · ${label} · ${draftYear}학년 ${draftTerm}학기) 대시보드 및 ${ttInfo.sem}학기 시간표가 준비되었습니다.`);
       });
 
-      document.getElementById('btn-quick-demo-login').addEventListener('click', () => {
-        state.userProfile = { name: '김건국', admitYear: '26학번', origin: 'ku_free', collegeFreeName: '공과대학자유전공학부' };
-        state.majorMode = 'single'; state.aiVariants = []; state.activeAiVariantIdx = 0;
-        state.loggedIn = true;
-        document.getElementById('login-overlay').classList.add('hidden');
-        applyDeptAndPreset('ee', 1, true);
-        syncTimetableSemesterToAdmitYear('26학번', true);
-        showToast('1학년 KU자유전공 → 전기전자공학부 체험 모드로 입장했습니다.');
-      });
-
       document.getElementById('btn-open-login').addEventListener('click', () => {
   
       syncLoginModalUI();
@@ -11068,6 +11093,158 @@ ${buildSmartFallbackReply(q)}`
         applyDeptAndPreset('ee', 1, true);
         showToast('저장된 데이터를 초기 데모 상태로 되돌렸습니다.');
       });
+      // One-Click Rich Demo Mode (심사위원·신규 사용자 3초 체험, 100% 원상 복구)
+      let isDemoModeActive = false;
+      let preDemoSnapshot = null;
+
+      function updateDemoButtonsUI() {
+        const hdrBtn = document.getElementById('btn-header-demo-mode');
+        const mobBtn = document.getElementById('btn-mobile-demo-mode');
+        if (hdrBtn) {
+          hdrBtn.textContent = isDemoModeActive ? '데모 종료' : '데모 체험';
+          hdrBtn.className = isDemoModeActive
+            ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition'
+            : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition';
+        }
+        if (mobBtn) {
+          mobBtn.textContent = isDemoModeActive ? '종료' : '데모';
+          mobBtn.className = isDemoModeActive
+            ? 'shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold transition'
+            : 'shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition';
+        }
+      }
+
+      async function activateDemoMode(fromLoginModal = false) {
+        if (isDemoModeActive) { exitDemoMode(); return; }
+        preDemoSnapshot = {
+          userProfile: { ...state.userProfile },
+          deptId: state.deptId,
+          year: state.year,
+          term: state.term,
+          majorMode: state.majorMode,
+          secondDeptId: state.secondDeptId,
+          completed: [...state.completed],
+          completedSecond: [...(state.completedSecond || [])],
+          kum: state.kum,
+          gates: { ...state.gates },
+          timetable: [...state.timetable],
+          timetablesBySem: JSON.parse(JSON.stringify(state.timetablesBySem || {})),
+          ttReasonBySem: JSON.parse(JSON.stringify(state.ttReasonBySem || {})),
+          plannedWein: [...(state.plannedWein || [])],
+          activeTab: state.activeTab,
+          activeLiveSemester: activeLiveSemester,
+          loggedIn: state.loggedIn
+        };
+
+        // Load real 2026-2 timetable data first
+        const targetSem = '2026-2';
+        await fetchSemesterTimetablePool(targetSem);
+        if (Array.isArray(liveSemesterCache[targetSem]) && liveSemesterCache[targetSem].length) {
+          activeLiveCourses = liveSemesterCache[targetSem];
+        }
+        activeLiveSemester = targetSem;
+        const semSel = document.getElementById('tt-semester-select');
+        if (semSel) semSel.value = targetSem;
+
+        state.loggedIn = true;
+        state.userProfile = {
+          name: '김건국 (데모)',
+          admitYear: '26학번',
+          origin: 'regular',
+          collegeFreeName: '공과대학자유전공학부'
+        };
+        state.deptId = 'ee';
+        state.secondDeptId = 'cse';
+        state.majorMode = 'double';
+        state.year = 2;
+        state.term = 2;
+        state.selectedTrack = Object.keys(DEPARTMENTS.ee.tracks)[0] || 'semi';
+
+        // Populate realistic completed courses (~50 credits across 1st yr MSC/GE + 2-1 major)
+        const eeCourses = DEPARTMENTS.ee.courses || [];
+        const demoCompleted = new Set();
+        eeCourses.forEach(c => {
+          if ((c.year === 1 && c.credits <= 4) || (c.year === 2 && c.category === '전필' && c.credits <= 4)) {
+            if (demoCompleted.size < 10) demoCompleted.add(c.code);
+          }
+        });
+        COMMON_GE_COURSES.slice(0, 5).forEach(c => demoCompleted.add(c.code));
+        state.completed = demoCompleted;
+
+        const cseCourses = (DEPARTMENTS.cse && DEPARTMENTS.cse.courses) ? DEPARTMENTS.cse.courses : [];
+        state.completedSecond = new Set(cseCourses.filter(c => c.year <= 2 && c.credits <= 4).slice(0, 3).map(c => c.code));
+
+        state.kum = 90;
+        state.gates = { kucca: true, practical: true, global: false, creative: true, english: false, internship: false, capstone: false };
+
+        // Verified 100% real, conflict-free 2026-2 sections (18 credits, Fri free, double-major overlap, long-walk alert, e-class)
+        const demoCodes = [
+          'BBPA12240-4537', // 신호및시스템 (전필 3, 공C481-1)
+          'BBPA59368-3388', // 교류회로이론 (전선 3, 공C482)
+          'BBPA59453-3399', // 컴퓨터구조 (전선 3, 신공B106, 양쪽 공통)
+          'BBAB12022-3158', // 시스템프로그래밍 (다전공 3, 공B475)
+          'BBAB12023-3162', // 알고리즘 (다전공 3, 공A602)
+          'BKSA11036-1506', // 레저스포츠(스포츠댄스) (심교 2, 체육관206 -> 신공->체육관 연강 경고)
+          'BKUA60483-0700'  // 다시찾는조선의역사와인물 (일선 1, e-러닝 MOOC -> 하단 e-클래스)
+        ];
+        const liveSet = new Set(activeLiveCourses.map(c => c.code));
+        const validDemoCodes = demoCodes.filter(code => liveSet.has(code));
+        state.timetable = new Set(validDemoCodes);
+        state.lastAiReason = '<strong>[데모 체험]</strong> 전기전자공학부·컴퓨터공학부 다전공 2학년 2학기 예시 시간표(18학점)입니다.';
+        syncCurrentTimetableToMap(targetSem, 2);
+
+        const activeWein = (WEIN_ITEMS || []).filter(isWeinItemActive).slice(0, 2);
+        state.plannedWein = new Set(activeWein.map(w => w.id));
+
+        if (fromLoginModal || state.activeTab === 'guide' || state.activeTab === 'freshman') {
+          state.activeTab = 'timetable';
+        }
+        document.getElementById('login-overlay')?.classList.add('hidden');
+        isDemoModeActive = true;
+        updateDemoButtonsUI();
+        renderAll();
+        showToast('데모 체험 중입니다. 상단 "데모 종료"를 누르면 원래 상태로 돌아갑니다.');
+      }
+
+      async function exitDemoMode() {
+        if (!isDemoModeActive || !preDemoSnapshot) return;
+        const snap = preDemoSnapshot;
+        state.userProfile = { ...snap.userProfile };
+        state.deptId = snap.deptId;
+        state.year = snap.year;
+        state.term = snap.term;
+        state.majorMode = snap.majorMode;
+        state.secondDeptId = snap.secondDeptId;
+        state.completed = new Set(snap.completed);
+        state.completedSecond = new Set(snap.completedSecond);
+        state.kum = snap.kum;
+        state.gates = { ...snap.gates };
+        state.timetablesBySem = snap.timetablesBySem;
+        state.ttReasonBySem = snap.ttReasonBySem;
+        state.timetable = new Set(snap.timetable);
+        state.plannedWein = new Set(snap.plannedWein);
+        state.activeTab = snap.activeTab;
+        state.loggedIn = snap.loggedIn;
+        activeLiveSemester = snap.activeLiveSemester || '2026-2';
+        await loadLiveTimetableData(activeLiveSemester, false);
+        isDemoModeActive = false;
+        preDemoSnapshot = null;
+        updateDemoButtonsUI();
+        saveStateToStorage();
+        renderAll();
+        showToast('데모 체험을 종료하고 원래 상태로 복구했습니다.');
+      }
+
+      document.getElementById('btn-header-demo-mode')?.addEventListener('click', () => {
+        if (isDemoModeActive) exitDemoMode(); else activateDemoMode(false);
+      });
+      document.getElementById('btn-mobile-demo-mode')?.addEventListener('click', () => {
+        if (isDemoModeActive) exitDemoMode(); else activateDemoMode(false);
+      });
+      document.getElementById('btn-login-rich-demo')?.addEventListener('click', () => {
+        activateDemoMode(true);
+      });
+
       document.getElementById('btn-export-tt-png').addEventListener('click', exportTimetablePng);
       document.getElementById('btn-copy-tt-codes')?.addEventListener('click', () => {
         const selected = getSelectedTimetableCourses();
@@ -11222,11 +11399,18 @@ ${buildSmartFallbackReply(q)}`
         syncTimetableSemesterToAdmitYear(state.userProfile.admitYear, false);
       }
       // =========================================================================
-      // COMMUNITY FEEDBACK & BUG REPORT MODAL (Everytime / GitHub Issues)
+      // COMMUNITY FEEDBACK & BUG REPORT MODAL (Direct Email / Mailto / Google Form / GitHub)
       // =========================================================================
+      const FEEDBACK_EMAIL = 'cashruner0112@gmail.com';
+      const FEEDBACK_FORMSUBMIT_URL = 'https://formsubmit.co/ajax/' + FEEDBACK_EMAIL;
+      const FEEDBACK_GOOGLE_FORM_URL = ''; // 구글 폼 생성 후 링크를 넣으면 버튼이 자동 활성화됩니다.
       let fbType = '버그 제보';
       let fbRating = 5;
       const FB_STORAGE_KEY = 'KU_COMPASS_FEEDBACK_LOG_V1';
+
+      if (FEEDBACK_GOOGLE_FORM_URL) {
+        document.getElementById('btn-open-google-form')?.classList.remove('hidden');
+      }
 
       function getFbLogs() {
         try { return JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]'); } catch { return []; }
@@ -11237,35 +11421,72 @@ ${buildSmartFallbackReply(q)}`
         const cnt = document.getElementById('fb-local-count');
         if (box && cnt) {
           box.classList.toggle('hidden', logs.length === 0);
-          cnt.textContent = `이 브라우저에 저장된 피드백 기록: ${logs.length}건`;
+          cnt.textContent = `이 브라우저에 저장된 제보 기록: ${logs.length}건`;
         }
+      }
+      function showFbResult(kind, msg) {
+        const box = document.getElementById('fb-submit-result');
+        if (!box) return;
+        box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'border');
+        box.classList.add('border');
+        if (kind === 'ok') box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        else if (kind === 'warn') box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+        else box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+        box.textContent = msg;
       }
       function buildFeedbackPayload() {
         const dept = getDept();
-        const title = (document.getElementById('fb-title')?.value || '').trim() || `[${fbType}] KU-Compass AI 사용자 제보`;
-        const body = (document.getElementById('fb-body')?.value || '').trim() || '(상세 내용 미입력)';
+        const rawTitle = (document.getElementById('fb-title')?.value || '').trim();
+        const rawBody = (document.getElementById('fb-body')?.value || '').trim();
+        const cleanTitle = rawTitle ? rawTitle.replace(/^\[[^\]]+\]\s*/, '') : 'KU-Compass AI 사용자 제보';
+        const fullTitle = `[${fbType}] ${cleanTitle}`;
+        const body = rawBody || '(상세 내용 미입력)';
         const contact = (document.getElementById('fb-contact')?.value || '').trim() || '익명';
         const includeEnv = document.getElementById('fb-include-env')?.checked;
         const device = window.innerWidth < 640 ? `모바일 (${window.innerWidth}x${window.innerHeight})` : `PC/태블릿 (${window.innerWidth}x${window.innerHeight})`;
         const cInfo = computeCredits();
+        const originMap = { ku_free: 'KU자유전공학부', college_free: state.userProfile.collegeFreeName || '단과대 자유전공', regular: '학과 소속' };
+        const modeMap = { single: '심화전공', double: '다전공', minor: '부전공' };
+        const secDept = state.majorMode !== 'single' && typeof DEPT_DB !== 'undefined' && DEPT_DB[state.secondDeptId] ? ` + ${DEPT_DB[state.secondDeptId].name}` : '';
+        const semStr = typeof getActiveTimetableSemKey === 'function' ? getActiveTimetableSemKey() : `${state.year}학년 ${state.term}학기`;
+        const demoStr = typeof isDemoMode !== 'undefined' && isDemoMode ? '데모 체험 ON' : '일반 모드';
         const envBlock = includeEnv
-          ? `\n\n---\n[자동 첨부 환경 정보]\n- 학과/학년: ${dept.name} / ${state.year}학년 (${state.userProfile.affiliation})\n- 이수학점: ${cInfo.total}학점 (${state.completed.size}과목)\n- 화면/기기: ${device}`
+          ? `\n\n---\n[자동 첨부 환경 정보]\n- 소속/학번: ${originMap[state.userProfile.origin] || '학과 소속'} / ${state.userProfile.admitYear || ''} / ${state.year}학년 ${state.term}학기\n- 전공/트랙: ${dept.name} (${modeMap[state.majorMode] || state.majorMode}${secDept})\n- 현재 화면: ${state.activeTab} 탭 / 시간표 학기: ${semStr} / ${demoStr}\n- 이수학점: ${cInfo.total}학점 (${state.completed.size}과목)\n- 화면/기기: ${device}`
           : '';
-        const fullText = `[${fbType}] ${title}\n만족도: ${'★'.repeat(fbRating)}${'☆'.repeat(5 - fbRating)} (${fbRating}/5)\n작성자: ${contact}\n\n${body}${envBlock}`;
-        return { type: fbType, rating: fbRating, title: `[${fbType}] ${title}`, body: fullText, createdAt: new Date().toISOString() };
+        const fullText = `${fullTitle}\n만족도: ${'★'.repeat(fbRating)}${'☆'.repeat(5 - fbRating)} (${fbRating}/5)\n연락처: ${contact}\n\n${body}${envBlock}`;
+        return {
+          type: fbType,
+          rating: fbRating,
+          rawTitle,
+          rawBody,
+          contact,
+          title: fullTitle,
+          body: fullText,
+          createdAt: new Date().toISOString()
+        };
       }
       function saveFbLog(entry) {
         try {
           const logs = getFbLogs();
-          logs.unshift(entry);
+          logs.unshift({ type: entry.type, rating: entry.rating, title: entry.title, body: entry.body, createdAt: entry.createdAt });
           localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(logs.slice(0, 50)));
         } catch {}
         updateFbLocalBanner();
+      }
+      async function copyTextSafe(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        }
       }
 
       document.getElementById('btn-open-feedback')?.addEventListener('click', () => {
         closeMobileSidebar();
         updateFbLocalBanner();
+        document.getElementById('fb-submit-result')?.classList.add('hidden');
         document.getElementById('feedback-modal')?.classList.remove('hidden');
       });
       document.getElementById('btn-close-feedback')?.addEventListener('click', () => {
@@ -11281,9 +11502,21 @@ ${buildSmartFallbackReply(q)}`
           document.querySelectorAll('.fb-type-btn').forEach(b => {
             const act = b.dataset.fbType === fbType;
             b.className = act
-              ? 'fb-type-btn px-3 py-2 rounded-xl border font-bold ku-green text-white border-[#036B3F] transition'
-              : 'fb-type-btn px-3 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition';
+              ? 'fb-type-btn px-2.5 py-2 rounded-xl border font-bold ku-green text-white border-[#036B3F] transition'
+              : 'fb-type-btn px-2.5 py-2 rounded-xl border font-semibold bg-white text-slate-600 border-slate-200 hover:border-emerald-300 transition';
           });
+        });
+      });
+
+      document.querySelectorAll('.fb-quick-tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.quickTag;
+          const titleEl = document.getElementById('fb-title');
+          if (!titleEl) return;
+          const cur = titleEl.value.trim();
+          if (!cur) titleEl.value = `[${tag}] `;
+          else if (!cur.includes(tag)) titleEl.value = `[${tag}] ${cur}`;
+          titleEl.focus();
         });
       });
 
@@ -11300,17 +11533,74 @@ ${buildSmartFallbackReply(q)}`
         });
       });
 
+      document.getElementById('btn-send-feedback-direct')?.addEventListener('click', async () => {
+        const payload = buildFeedbackPayload();
+        if (!payload.rawTitle && !payload.rawBody) {
+          showFbResult('warn', '한 줄 요약이나 상세 내용 중 하나 이상을 입력해 주세요.');
+          document.getElementById('fb-title')?.focus();
+          return;
+        }
+        const btn = document.getElementById('btn-send-feedback-direct');
+        const lbl = document.getElementById('btn-send-feedback-label');
+        if (btn) btn.disabled = true;
+        if (lbl) lbl.textContent = '전송 중...';
+        saveFbLog(payload);
+        try {
+          const res = await fetch(FEEDBACK_FORMSUBMIT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              _subject: payload.title,
+              _template: 'table',
+              _captcha: 'false',
+              유형: payload.type,
+              만족도: `${payload.rating} / 5`,
+              연락처: payload.contact,
+              내용: payload.body
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          showFbResult('ok', '제보가 정상적으로 접수되었습니다! 소중한 의견 감사합니다.');
+          showToast('제보가 개발자 이메일로 바로 전송되었습니다!');
+          const tEl = document.getElementById('fb-title');
+          const bEl = document.getElementById('fb-body');
+          if (tEl) tEl.value = '';
+          if (bEl) bEl.value = '';
+        } catch (err) {
+          showFbResult('warn', '바로 전송이 지연되고 있어요. 오른쪽 "메일 앱" 버튼을 누르거나 "내용 복사"로 보내주세요.');
+        } finally {
+          if (btn) btn.disabled = false;
+          if (lbl) lbl.textContent = '로그인 없이 바로 보내기';
+        }
+      });
+
+      document.getElementById('btn-send-feedback-email')?.addEventListener('click', () => {
+        const payload = buildFeedbackPayload();
+        if (!payload.rawTitle && !payload.rawBody) {
+          showFbResult('warn', '한 줄 요약이나 상세 내용을 먼저 입력해 주세요.');
+          document.getElementById('fb-title')?.focus();
+          return;
+        }
+        saveFbLog(payload);
+        const mailto = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(payload.title)}&body=${encodeURIComponent(payload.body)}`;
+        window.location.href = mailto;
+        showToast('메일 앱이 열렸습니다! 보내기만 누르면 접수됩니다.');
+      });
+
+      document.getElementById('btn-open-google-form')?.addEventListener('click', async () => {
+        if (!FEEDBACK_GOOGLE_FORM_URL) return;
+        const payload = buildFeedbackPayload();
+        saveFbLog(payload);
+        try { await copyTextSafe(payload.body); } catch {}
+        window.open(FEEDBACK_GOOGLE_FORM_URL, '_blank', 'noopener');
+        showToast('제보 내용을 복사해 두었어요! 구글 폼에 바로 붙여넣어 주세요.');
+      });
+
       document.getElementById('btn-copy-feedback')?.addEventListener('click', async () => {
         const payload = buildFeedbackPayload();
         saveFbLog(payload);
         try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(payload.body);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = payload.body;
-            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-          }
+          await copyTextSafe(payload.body);
           showToast('제보 내용이 복사되었습니다! 에브리타임 댓글·쪽지에 붙여넣어 주세요.');
         } catch {
           showToast('제보 내용이 로컬에 저장되었습니다.');
@@ -11322,7 +11612,7 @@ ${buildSmartFallbackReply(q)}`
         saveFbLog(payload);
         const ghUrl = `https://github.com/cashruner0112-arch/ku-compass-ai/issues/new?title=${encodeURIComponent(payload.title)}&body=${encodeURIComponent(payload.body)}`;
         window.open(ghUrl, '_blank', 'noopener');
-        showToast('GitHub 제보 페이지가 새 탭으로 열렸습니다! (Submit new issue 클릭)');
+        showToast('GitHub 제보 페이지가 새 탭으로 열렸습니다!');
       });
 
       document.getElementById('btn-export-fb-json')?.addEventListener('click', () => {
@@ -11334,7 +11624,6 @@ ${buildSmartFallbackReply(q)}`
         URL.revokeObjectURL(a.href);
         showToast('피드백 기록 JSON을 다운로드했습니다.');
       });
-
 
       // =========================================================================
       // FLOATING FAQ (자주 묻는 질문) DRAWER
