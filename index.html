@@ -1068,6 +1068,17 @@
             </div>
           </div>
 
+          <!-- Multi-Timetable Slots Bar (학기별 여러 시간표 저장·비교) -->
+          <div id="tt-multi-bar" class="no-print flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-[11px]">
+            <div id="tt-slot-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-tt-slot-add" type="button" title="새 빈 시간표 추가 (학기당 최대 5개)" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-emerald-50 text-[#036B3F] border border-emerald-200 font-bold transition">+ 새 시간표</button>
+              <button id="btn-tt-slot-dup" type="button" title="현재 시간표를 복제해 새 탭으로 저장" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold transition">복제</button>
+              <button id="btn-tt-slot-rename" type="button" title="현재 시간표 이름 변경" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold transition">이름</button>
+              <button id="btn-tt-slot-del" type="button" title="현재 시간표 삭제" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold transition">삭제</button>
+            </div>
+          </div>
+
           <!-- Prerequisite Chain Warning Banner (선후수 이수체계 자동 검증) -->
           <div id="tt-prereq-warning" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900 space-y-1"></div>
 
@@ -4239,6 +4250,85 @@
       return matches;
     }
 
+    function ensureTimetableSlotStore(sem = activeLiveSemester, yr = state.year) {
+      if (!state.timetablesBySem || typeof state.timetablesBySem !== 'object') state.timetablesBySem = {};
+      if (!state.ttReasonBySem || typeof state.ttReasonBySem !== 'object') state.ttReasonBySem = {};
+      if (!state.timetableSlotsBySem || typeof state.timetableSlotsBySem !== 'object') state.timetableSlotsBySem = {};
+      const key = getTimetableSlotKey(sem, yr);
+      let store = state.timetableSlotsBySem[key];
+      if (!store || !Array.isArray(store.items) || !store.items.length) {
+        const legacyCodes = Array.isArray(state.timetablesBySem[key]) ? [...state.timetablesBySem[key]] : [];
+        const legacyReason = state.ttReasonBySem[key] || '';
+        store = {
+          activeId: 'slot_1',
+          items: [{ id: 'slot_1', name: '시간표 1', codes: legacyCodes, reason: legacyReason }]
+        };
+        state.timetableSlotsBySem[key] = store;
+      }
+      if (!store.items.some(it => it.id === store.activeId)) {
+        store.activeId = store.items[0].id;
+      }
+      return store;
+    }
+
+    function getActiveTimetableSlot(sem = activeLiveSemester, yr = state.year) {
+      const store = ensureTimetableSlotStore(sem, yr);
+      return store.items.find(it => it.id === store.activeId) || store.items[0];
+    }
+
+    function switchTimetableSlot(slotId) {
+      syncCurrentTimetableToMap();
+      const store = ensureTimetableSlotStore();
+      const target = store.items.find(it => it.id === slotId);
+      if (!target) return;
+      store.activeId = target.id;
+      const key = getTimetableSlotKey(activeLiveSemester, state.year);
+      state.timetable = new Set(Array.isArray(target.codes) ? target.codes : []);
+      state.lastAiReason = target.reason || '';
+      state.timetablesBySem[key] = [...state.timetable];
+      state.ttReasonBySem[key] = state.lastAiReason;
+      state.aiVariants = [];
+      state.activeAiVariantIdx = 0;
+      saveStateToStorage();
+      renderAll();
+    }
+
+    function calcSlotCredits(codes) {
+      if (!Array.isArray(codes) || !codes.length) return 0;
+      const lookup = state.ttCreditLookup || {};
+      let sum = 0;
+      codes.forEach(code => {
+        const c = findTimetableCourseByCode(code);
+        if (c && c.credits != null) sum += Number(c.credits) || 0;
+        else if (lookup[code] != null) sum += Number(lookup[code]) || 0;
+        else sum += 3;
+      });
+      return sum;
+    }
+
+    function renderTimetableSlotBar() {
+      const tabsEl = document.getElementById('tt-slot-tabs');
+      if (!tabsEl) return;
+      const store = ensureTimetableSlotStore();
+      tabsEl.innerHTML = store.items.map(it => {
+        const active = it.id === store.activeId;
+        const cr = active
+          ? getSelectedTimetableCourses().reduce((a, c) => a + (Number(c.credits) || 0), 0)
+          : calcSlotCredits(it.codes);
+        return `
+          <button type="button" data-tt-slot-id="${it.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${active ? 'ku-green text-white border-[#036B3F] shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-[#036B3F]'}">
+            <span>${it.name}</span>
+            <span class="text-[10px] ${active ? 'text-emerald-100' : 'text-slate-400'}">${cr}학점</span>
+          </button>`;
+      }).join('');
+      const delBtn = document.getElementById('btn-tt-slot-del');
+      if (delBtn) delBtn.classList.toggle('hidden', store.items.length <= 1);
+      const addBtn = document.getElementById('btn-tt-slot-add');
+      if (addBtn) addBtn.disabled = store.items.length >= 5;
+      const dupBtn = document.getElementById('btn-tt-slot-dup');
+      if (dupBtn) dupBtn.disabled = store.items.length >= 5;
+    }
+
     function syncCurrentTimetableToMap(sem = activeLiveSemester, yr = state.year) {
       if (!state.timetablesBySem || typeof state.timetablesBySem !== 'object') state.timetablesBySem = {};
       if (!state.ttReasonBySem || typeof state.ttReasonBySem !== 'object') state.ttReasonBySem = {};
@@ -4247,6 +4337,11 @@
       const codes = [...state.timetable];
       state.timetablesBySem[key] = codes;
       state.ttReasonBySem[key] = state.lastAiReason || '';
+      const activeSlot = getActiveTimetableSlot(sem, yr);
+      if (activeSlot) {
+        activeSlot.codes = codes;
+        activeSlot.reason = state.lastAiReason || '';
+      }
       codes.forEach(code => {
         const c = findTimetableCourseByCode(code);
         if (c && c.credits != null) state.ttCreditLookup[code] = c.credits;
@@ -4257,9 +4352,12 @@
       if (!state.timetablesBySem || typeof state.timetablesBySem !== 'object') state.timetablesBySem = {};
       if (!state.ttReasonBySem || typeof state.ttReasonBySem !== 'object') state.ttReasonBySem = {};
       const key = getTimetableSlotKey(sem, yr);
-      const saved = state.timetablesBySem[key];
+      const activeSlot = getActiveTimetableSlot(sem, yr);
+      const saved = (activeSlot && Array.isArray(activeSlot.codes)) ? activeSlot.codes : state.timetablesBySem[key];
       state.timetable = new Set(Array.isArray(saved) ? saved : []);
-      state.lastAiReason = state.ttReasonBySem[key] || '';
+      state.lastAiReason = (activeSlot && activeSlot.reason != null) ? activeSlot.reason : (state.ttReasonBySem[key] || '');
+      state.timetablesBySem[key] = [...state.timetable];
+      state.ttReasonBySem[key] = state.lastAiReason;
     }
 
     function getSavedTermStats(sem, yr = state.year) {
@@ -4434,6 +4532,7 @@
       gates: { kucca: false, practical: true, global: false, creative: false, english: false, internship: false, capstone: false },
       timetable: new Set(),
       timetablesBySem: {},
+      timetableSlotsBySem: {},
       ttReasonBySem: {},
       ttCreditLookup: {},
       autoPriorRequired: false,
@@ -4682,6 +4781,7 @@
           gates: state.gates,
           timetable: [...state.timetable],
           timetablesBySem: state.timetablesBySem || {},
+          timetableSlotsBySem: state.timetableSlotsBySem || {},
           ttReasonBySem: state.ttReasonBySem || {},
           ttCreditLookup: state.ttCreditLookup || {},
           activeLiveSemester: activeLiveSemester || '2026-2',
@@ -4717,6 +4817,7 @@
           activeLiveSemester = data.activeLiveSemester;
         }
         state.timetablesBySem = (data.timetablesBySem && typeof data.timetablesBySem === 'object') ? { ...data.timetablesBySem } : {};
+        state.timetableSlotsBySem = (data.timetableSlotsBySem && typeof data.timetableSlotsBySem === 'object') ? JSON.parse(JSON.stringify(data.timetableSlotsBySem)) : {};
         state.ttReasonBySem = (data.ttReasonBySem && typeof data.ttReasonBySem === 'object') ? { ...data.ttReasonBySem } : {};
         state.ttCreditLookup = (data.ttCreditLookup && typeof data.ttCreditLookup === 'object') ? { ...data.ttCreditLookup } : {};
         const slotKey = getTimetableSlotKey(activeLiveSemester, state.year);
@@ -6806,14 +6907,19 @@
         varGrid.innerHTML = items.map((v, idx) => {
           const active = hasVars && idx === state.activeAiVariantIdx;
           const label = v.shortTitle || (v.key === 'A' ? '균형·필수' : (v.key === 'B' ? '공강 극대화' : (v.key === 'C' ? '1교시 회피' : '공강+1교시 회피')));
+          const verTag = (hasVars && v.variationCount > 1) ? `<span class="text-[9px] px-1 rounded ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">#${v.variationCount}</span>` : '';
           const stat = hasVars ? `<span class="text-[10px] ${active ? 'text-emerald-100' : 'text-slate-400'}">· ${v.credits}학점 · 공강${v.freeDayLabel.split('(')[0]}</span>` : '';
+          const remixHint = active ? `<span class="ml-0.5 text-[10px] opacity-90" title="한 번 더 클릭하면 같은 전략의 다른 조합 생성">↻</span>` : '';
           return `
-            <button type="button" data-ai-variant="${idx}" title="${v.title}${hasVars ? ` (${v.credits}학점 · ${v.count}과목 · 공강 ${v.freeDayLabel} · 1교시 ${v.firstCount}회)` : ' 클릭 시 즉시 생성'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${active ? 'ku-green text-white border-[#036B3F] shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50'}">
+            <button type="button" data-ai-variant="${idx}" title="${v.title}${hasVars ? ` (${v.credits}학점 · ${v.count}과목 · 공강 ${v.freeDayLabel} · 1교시 ${v.firstCount}회)${active ? ' — 한 번 더 클릭하면 다른 조합 생성' : ''}` : ' 클릭 시 즉시 생성'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${active ? 'ku-green text-white border-[#036B3F] shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50'}">
               <span class="font-extrabold">${v.key}안</span>
               <span>${label}</span>
+              ${verTag}
               ${stat}
+              ${remixHint}
             </button>`;
-        }).join('');
+        }).join('') + (hasVars ? `<span class="text-[10px] text-slate-400 self-center ml-1">선택된 안을 다시 클릭하면 다른 조합이 생성돼요</span>` : '');
+        renderTimetableSlotBar();
       }
 
       const livePool = getTimetableCourses();
@@ -8880,7 +8986,7 @@ ${buildSmartFallbackReply(q)}`
       };
     }
 
-    function generateAiTimetable(preferredIdx = 0) {
+    function generateAiTimetable(preferredIdx = 0, remixOpt = null) {
       const dept = getDept();
       const rawPrompt = (document.getElementById('ai-prompt-input')?.value || '').trim();
       const ALL_DAYS = ['월', '화', '수', '목', '금'];
@@ -9414,7 +9520,8 @@ ${buildSmartFallbackReply(q)}`
         return { picked, totalC, fitness };
       };
 
-      const buildVariantPlan = (modeKey, modeTitle, extraFilter, bonusFn, tries = 24) => {
+      const remixAvoid = (remixOpt && remixOpt.avoidCodes instanceof Set) ? remixOpt.avoidCodes : null;
+      const buildVariantPlan = (modeKey, modeTitle, extraFilter, bonusFn, tries = 24, useRemix = false) => {
         const subEligible = allCourses.filter(c => isEligible(c) && extraFilter(c));
         const pBase = subEligible.filter(c => (c.year <= targetYear || pinnedCodes.has(c.code)) && !isAlreadyCompleted(c));
         const fBase = subEligible.filter(c => c.year <= targetYear && isAlreadyCompleted(c));
@@ -9422,7 +9529,14 @@ ${buildSmartFallbackReply(q)}`
 
         const runModeAttempt = (jitterScale) => {
           const rankM = (arr) => arr
-            .map(c => ({ c, s: scoreCourse(c) + bonusFn(c) + (pinnedCodes.has(c.code) ? 0 : (Math.random() - 0.5) * jitterScale) }))
+            .map(c => {
+              let divDelta = 0;
+              if (useRemix && remixAvoid && !pinnedCodes.has(c.code)) {
+                const isHardReq = (c.category === '전필' || c.category === '지필');
+                divDelta = remixAvoid.has(c.code) ? (isHardReq ? -18 : -62) : 18;
+              }
+              return { c, s: scoreCourse(c) + bonusFn(c) + divDelta + (pinnedCodes.has(c.code) ? 0 : (Math.random() - 0.5) * jitterScale) };
+            })
             .sort((a, b) => b.s - a.s)
             .map(x => x.c);
           const picked = new Set();
@@ -9503,9 +9617,22 @@ ${buildSmartFallbackReply(q)}`
           return { picked, totalC, majorC, fitness };
         };
 
-        let bestM = runModeAttempt(0);
-        for (let i = 0; i < tries; i++) {
-          const cand = runModeAttempt(28);
+        const isSameCodeSet = (setA, setB) => {
+          if (!setA || !setB || setA.size !== setB.size) return false;
+          for (const x of setA) if (!setB.has(x)) return false;
+          return true;
+        };
+        let bestM = useRemix ? runModeAttempt(46) : runModeAttempt(0);
+        const loopTries = useRemix ? Math.max(tries, 34) : tries;
+        const loopJitter = useRemix ? 46 : 28;
+        for (let i = 0; i < loopTries; i++) {
+          const cand = runModeAttempt(loopJitter);
+          if (useRemix && remixAvoid) {
+            const bestSame = isSameCodeSet(bestM.picked, remixAvoid);
+            const candSame = isSameCodeSet(cand.picked, remixAvoid);
+            if (bestSame && !candSame) { bestM = cand; continue; }
+            if (!bestSame && candSame) continue;
+          }
           if (cand.fitness > bestM.fitness) bestM = cand;
         }
         const courses = allCourses.filter(c => bestM.picked.has(c.code));
@@ -9602,7 +9729,8 @@ ${buildSmartFallbackReply(q)}`
             title,
             (c) => baseExtraFilter(c) && (pinnedCodes.has(c.code) || !(c.slots || []).some(sl => daySet.includes(sl.day))),
             bonusFn,
-            tries
+            tries,
+            Boolean(remixOpt)
           );
           if (plan.freeDaysList && plan.freeDaysList.length) {
             const actualDays = plan.freeDaysList.join('·');
@@ -9659,32 +9787,47 @@ ${buildSmartFallbackReply(q)}`
         return bestOne;
       };
 
-      const planA = buildVariantPlan('A', '균형·필수 우선', () => true, () => 0, 28);
-      const baselineMajorCredits = planA.majorCredits || 0;
-      const planB = buildMaxFreeDaysPlan(
-        'B',
-        '공강 극대화',
-        '',
-        () => true,
-        () => 0
-      );
-      const planC = buildVariantPlan(
-        'C',
-        '오전 여유·1교시 회피',
-        (c) => pinnedCodes.has(c.code) || !(c.slots || []).some(sl => (sl.periods || []).some(p => p <= 2)),
-        (c) => isAfternoonCourse(c) ? 45 : ((c.slots || []).some(sl => (sl.periods || []).some(p => p <= 4)) ? -25 : 15),
-        24
-      );
-      const planD = buildMaxFreeDaysPlan(
-        'D',
-        '공강',
-        '+1교시 회피',
-        (c) => pinnedCodes.has(c.code) || !(c.slots || []).some(sl => (sl.periods || []).some(p => p <= 2)),
-        (c) => isAfternoonCourse(c) ? 35 : ((c.slots || []).some(sl => (sl.periods || []).some(p => p <= 4)) ? -20 : 10)
-      );
+      const isSingleRemix = Boolean(remixOpt && typeof remixOpt.targetIdx === 'number' && Array.isArray(state.aiVariants) && state.aiVariants.length === 4);
+      let baselineMajorCredits = 0;
+      const buildByIdx = (idx, useRemixFlag) => {
+        if (idx === 0) return buildVariantPlan('A', '균형·필수 우선', () => true, () => 0, 28, useRemixFlag);
+        if (idx === 1) return buildMaxFreeDaysPlan('B', '공강 극대화', '', () => true, () => 0);
+        if (idx === 2) return buildVariantPlan(
+          'C',
+          '오전 여유·1교시 회피',
+          (c) => pinnedCodes.has(c.code) || !(c.slots || []).some(sl => (sl.periods || []).some(p => p <= 2)),
+          (c) => isAfternoonCourse(c) ? 45 : ((c.slots || []).some(sl => (sl.periods || []).some(p => p <= 4)) ? -25 : 15),
+          24,
+          useRemixFlag
+        );
+        return buildMaxFreeDaysPlan(
+          'D',
+          '공강',
+          '+1교시 회피',
+          (c) => pinnedCodes.has(c.code) || !(c.slots || []).some(sl => (sl.periods || []).some(p => p <= 2)),
+          (c) => isAfternoonCourse(c) ? 35 : ((c.slots || []).some(sl => (sl.periods || []).some(p => p <= 4)) ? -20 : 10)
+        );
+      };
 
-      const variants = [planA, planB, planC, planD];
-      const pickIdx = (typeof preferredIdx === 'number' && preferredIdx >= 0 && preferredIdx < variants.length) ? preferredIdx : 0;
+      let variants;
+      let pickIdx;
+      if (isSingleRemix) {
+        pickIdx = remixOpt.targetIdx;
+        variants = state.aiVariants.slice();
+        const prev = variants[pickIdx] || {};
+        baselineMajorCredits = (variants[0] && variants[0].majorCredits) || 0;
+        const fresh = buildByIdx(pickIdx, true);
+        fresh.variationCount = (prev.variationCount || 1) + 1;
+        variants[pickIdx] = fresh;
+      } else {
+        const planA = buildByIdx(0, false);
+        baselineMajorCredits = planA.majorCredits || 0;
+        const planB = buildByIdx(1, false);
+        const planC = buildByIdx(2, false);
+        const planD = buildByIdx(3, false);
+        variants = [planA, planB, planC, planD].map(p => ({ ...p, variationCount: 1 }));
+        pickIdx = (typeof preferredIdx === 'number' && preferredIdx >= 0 && preferredIdx < variants.length) ? preferredIdx : 0;
+      }
       const chosen = variants[pickIdx];
       state.aiVariants = variants;
       state.activeAiVariantIdx = pickIdx;
@@ -9694,7 +9837,11 @@ ${buildSmartFallbackReply(q)}`
       saveStateToStorage();
 
       renderAll();
-      showToast(`AI 시간표 ${chosen.key}안(${chosen.title} · ${chosen.credits}학점) 적용 완료! A~D안을 눌러 비교해 보세요.`);
+      if (isSingleRemix) {
+        showToast(`${chosen.key}안(${chosen.title}) 다른 조합 #${chosen.variationCount} (${chosen.credits}학점) 생성 완료!`);
+      } else {
+        showToast(`AI 시간표 ${chosen.key}안(${chosen.title} · ${chosen.credits}학점) 적용 완료! 선택한 안을 다시 클릭하면 다른 조합이 나옵니다.`);
+      }
     }
 
     // =========================================================================
@@ -10097,13 +10244,74 @@ ${buildSmartFallbackReply(q)}`
           generateAiTimetable(idx);
           return;
         }
+        if (idx === state.activeAiVariantIdx) {
+          generateAiTimetable(idx, { targetIdx: idx, avoidCodes: new Set(v.codes || []) });
+          return;
+        }
         state.activeAiVariantIdx = idx;
         state.timetable = new Set(v.codes);
         state.lastAiReason = v.reasonHtml;
         syncCurrentTimetableToMap();
         saveStateToStorage();
         renderAll();
-        showToast(`${v.key}안(${v.title} · ${v.credits}학점)으로 전환했습니다.`);
+        showToast(`${v.key}안(${v.title} · ${v.credits}학점)으로 전환했습니다. 한 번 더 클릭하면 다른 조합이 생성됩니다.`);
+      });
+
+      document.getElementById('tt-slot-tabs')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-tt-slot-id]');
+        if (!btn) return;
+        switchTimetableSlot(btn.dataset.ttSlotId);
+      });
+
+      document.getElementById('btn-tt-slot-add')?.addEventListener('click', () => {
+        syncCurrentTimetableToMap();
+        const store = ensureTimetableSlotStore();
+        if (store.items.length >= 5) {
+          showToast('학기당 시간표는 최대 5개까지 만들 수 있습니다.');
+          return;
+        }
+        const nextNum = store.items.length + 1;
+        const newId = 'slot_' + Date.now();
+        store.items.push({ id: newId, name: `시간표 ${nextNum}`, codes: [], reason: '' });
+        switchTimetableSlot(newId);
+        showToast(`새 시간표(시간표 ${nextNum})를 추가했습니다.`);
+      });
+
+      document.getElementById('btn-tt-slot-dup')?.addEventListener('click', () => {
+        syncCurrentTimetableToMap();
+        const store = ensureTimetableSlotStore();
+        if (store.items.length >= 5) {
+          showToast('학기당 시간표는 최대 5개까지 만들 수 있습니다.');
+          return;
+        }
+        const cur = getActiveTimetableSlot();
+        const newId = 'slot_' + Date.now();
+        const copyName = `${cur.name} 복사`;
+        store.items.push({ id: newId, name: copyName, codes: [...(cur.codes || [])], reason: cur.reason || '' });
+        switchTimetableSlot(newId);
+        showToast(`'${copyName}' 시간표로 복제했습니다.`);
+      });
+
+      document.getElementById('btn-tt-slot-rename')?.addEventListener('click', () => {
+        const cur = getActiveTimetableSlot();
+        if (!cur) return;
+        const next = window.prompt('새 시간표 이름을 입력하세요 (예: 금공강 플랜, 백업안)', cur.name);
+        if (!next || !next.trim()) return;
+        cur.name = next.trim().slice(0, 18);
+        saveStateToStorage();
+        renderTimetableSlotBar();
+        showToast(`시간표 이름을 '${cur.name}'(으)로 변경했습니다.`);
+      });
+
+      document.getElementById('btn-tt-slot-del')?.addEventListener('click', () => {
+        const store = ensureTimetableSlotStore();
+        if (store.items.length <= 1) return;
+        const cur = getActiveTimetableSlot();
+        if (!window.confirm(`'${cur.name}' 시간표를 삭제할까요?`)) return;
+        store.items = store.items.filter(it => it.id !== cur.id);
+        store.activeId = store.items[0].id;
+        switchTimetableSlot(store.activeId);
+        showToast(`'${cur.name}' 시간표를 삭제했습니다.`);
       });
 
       document.getElementById('timetable-candidate-list').addEventListener('click', e => {
@@ -11129,6 +11337,7 @@ ${buildSmartFallbackReply(q)}`
           gates: { ...state.gates },
           timetable: [...state.timetable],
           timetablesBySem: JSON.parse(JSON.stringify(state.timetablesBySem || {})),
+          timetableSlotsBySem: JSON.parse(JSON.stringify(state.timetableSlotsBySem || {})),
           ttReasonBySem: JSON.parse(JSON.stringify(state.ttReasonBySem || {})),
           plannedWein: [...(state.plannedWein || [])],
           activeTab: state.activeTab,
@@ -11220,6 +11429,7 @@ ${buildSmartFallbackReply(q)}`
         state.kum = snap.kum;
         state.gates = { ...snap.gates };
         state.timetablesBySem = snap.timetablesBySem;
+        state.timetableSlotsBySem = snap.timetableSlotsBySem || {};
         state.ttReasonBySem = snap.ttReasonBySem;
         state.timetable = new Set(snap.timetable);
         state.plannedWein = new Set(snap.plannedWein);
@@ -11540,6 +11750,10 @@ ${buildSmartFallbackReply(q)}`
           document.getElementById('fb-title')?.focus();
           return;
         }
+        if (window.location.protocol === 'file:') {
+          showFbResult('warn', '내 컴퓨터 파일(file://)에서는 바로 전송이 차단돼요. GitHub Pages 주소에서 테스트하거나 오른쪽 "메일 앱"을 이용해 주세요.');
+          return;
+        }
         const btn = document.getElementById('btn-send-feedback-direct');
         const lbl = document.getElementById('btn-send-feedback-label');
         if (btn) btn.disabled = true;
@@ -11553,13 +11767,24 @@ ${buildSmartFallbackReply(q)}`
               _subject: payload.title,
               _template: 'table',
               _captcha: 'false',
-              유형: payload.type,
-              만족도: `${payload.rating} / 5`,
-              연락처: payload.contact,
-              내용: payload.body
+              type: payload.type,
+              rating: `${payload.rating} / 5`,
+              contact: payload.contact,
+              message: payload.body
             })
           });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          let data = {};
+          try { data = await res.json(); } catch {}
+          const okFlag = data.success === true || data.success === 'true';
+          const msgStr = String(data.message || '');
+          if (!res.ok || !okFlag) {
+            if (/activat/i.test(msgStr)) {
+              showFbResult('warn', '최초 1회 메일 인증이 필요합니다! cashruner0112@gmail.com(스팸함 포함)에서 FormSubmit 인증 메일의 "Activate Form"을 눌러주세요.');
+            } else {
+              showFbResult('warn', `바로 전송 응답 오류(${msgStr || 'HTTP ' + res.status}). 오른쪽 "메일 앱" 또는 "내용 복사"로 보내주세요.`);
+            }
+            return;
+          }
           showFbResult('ok', '제보가 정상적으로 접수되었습니다! 소중한 의견 감사합니다.');
           showToast('제보가 개발자 이메일로 바로 전송되었습니다!');
           const tEl = document.getElementById('fb-title');
@@ -11567,7 +11792,7 @@ ${buildSmartFallbackReply(q)}`
           if (tEl) tEl.value = '';
           if (bEl) bEl.value = '';
         } catch (err) {
-          showFbResult('warn', '바로 전송이 지연되고 있어요. 오른쪽 "메일 앱" 버튼을 누르거나 "내용 복사"로 보내주세요.');
+          showFbResult('warn', '바로 전송 연결에 실패했어요. 오른쪽 "메일 앱" 버튼을 누르거나 "내용 복사"로 보내주세요.');
         } finally {
           if (btn) btn.disabled = false;
           if (lbl) lbl.textContent = '로그인 없이 바로 보내기';
