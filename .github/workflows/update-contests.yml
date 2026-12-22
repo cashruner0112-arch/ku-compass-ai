@@ -28,7 +28,7 @@ jobs:
         env:
           TZ: Asia/Seoul
         run: |
-          python3 scripts/fetch_contests.py --pages 8 --output contests.json --template __skip__.html --html-out __skip_out__.html
+          python3 python3 fetch_contests.py --pages 8 --output contests.json --template __skip__.html --html-out __skip_out__.htmlfetch_contests.py --pages 8 --output contests.json --template __skip__.html --html-out __skip_out__.html
 
       - name: Commit & push contests.json
         run: |
