@@ -217,7 +217,7 @@ def fetch_wevity(session: requests.Session, pages: int, today: date) -> list[dic
         try:
             resp = session.get(url, headers=HEADERS, timeout=12)
             resp.raise_for_status()
-            batch = _parse_wevity_page(resp.text, base_url, today)
+            batch = _parse_wevity_page(resp.text, resp.url, today)
             if not batch:
                 break
             results.extend(batch)
@@ -245,7 +245,7 @@ def fetch_wevity_engineering(session: requests.Session, pages: int, today: date)
             try:
                 resp = session.get(url, headers=HEADERS, timeout=12)
                 resp.raise_for_status()
-                batch = _parse_wevity_page(resp.text, base_url, today, default_cat_hint=hint)
+                batch = _parse_wevity_page(resp.text, resp.url, today, default_cat_hint=hint)
                 if not batch:
                     break
                 results.extend(batch)
@@ -362,7 +362,7 @@ def fetch_allcon(session: requests.Session, pages: int, today: date) -> list[dic
                 if not a:
                     continue
                 title = a.get_text(" ", strip=True)
-                href = urljoin(base_url, a.get("href", ""))
+                href = urljoin(resp.url, a.get("href", ""))
                 tds = [td.get_text(" ", strip=True) for td in tr.select("td")]
                 row_text = " ".join(tds)
                 organizer = tds[1] if len(tds) > 1 and tds[1] else "주최사 확인"
@@ -416,7 +416,7 @@ def fetch_thinkgood(session: requests.Session, pages: int, today: date) -> list[
                 title = a.get_text(" ", strip=True)
                 if len(title) < 4:
                     continue
-                href = urljoin(base_url, a.get("href", ""))
+                href = urljoin(resp.url, a.get("href", ""))
                 parent = a.find_parent("tr") or a.find_parent("li") or a.parent
                 block_text = parent.get_text(" ", strip=True) if parent else title
                 deadline = parse_dday_to_deadline(block_text, today)
@@ -452,7 +452,7 @@ def fetch_thinkgood(session: requests.Session, pages: int, today: date) -> list[
 def fetch_contestkorea(session: requests.Session, pages: int, today: date) -> list[dict[str, Any]]:
     """콘테스트코리아(contestkorea.com) 전체 및 학문·과학·IT 공모전 수집."""
     results: list[dict[str, Any]] = []
-    base_url = "https://www.contestkorea.com/"
+    base_url = "https://www.contestkorea.com/sub/"
     boards = [
         ("", "전체"),
         ("030310001", "학문·과학·IT"),
@@ -475,7 +475,7 @@ def fetch_contestkorea(session: requests.Session, pages: int, today: date) -> li
                     title = a.get_text(" ", strip=True)
                     if len(title) < 4:
                         continue
-                    href = urljoin(base_url, a.get("href", ""))
+                    href = urljoin(resp.url, a.get("href", ""))
                     parent = a.find_parent("li") or a.find_parent("tr") or a.parent
                     block_text = parent.get_text(" ", strip=True) if parent else title
                     if "마감" in block_text and "D-" not in block_text and "임박" not in block_text:

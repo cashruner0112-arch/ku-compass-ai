@@ -7565,7 +7565,9 @@
         let rawUrl = String(it.url || it.link || '').trim();
         if (rawUrl.startsWith('//')) rawUrl = 'https:' + rawUrl;
         else if (/^www\./i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
-        rawUrl = rawUrl.replace(/^(https?:\/\/www\.contestkorea\.com)\/view\.php/i, '$1/sub/view.php');
+        rawUrl = rawUrl
+          .replace(/^(https?:\/\/www\.contestkorea\.com)\/view\.php/i, '$1/sub/view.php')
+          .replace(/^(https?:\/\/www\.thinkcontest\.com)\/view\.do/i, '$1/thinkgood/user/contest/view.do');
         const safeUrl = /^https?:\/\//i.test(rawUrl)
           ? esc(rawUrl)
           : `https://search.naver.com/search.naver?query=${encodeURIComponent(it.title || '공모전')}`;
