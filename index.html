@@ -1223,7 +1223,6 @@
               </span>
               <span id="contest-dept-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ku-soft ku-text"></span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">위비티 · 링커리어 · 올콘 · 씽굿 · 콘테스트코리아 · 데이콘 자동 수집 (매일 09:00 · 18:00)</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button id="btn-refresh-contests" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-emerald-300 text-[11px] text-slate-700 font-bold transition">
@@ -1248,7 +1247,6 @@
           <input id="contest-search-input" type="text" placeholder="공모전 제목·주최 검색..." class="w-full sm:w-52 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#036B3F] text-xs" />
         </div>
 
-        <div id="contest-sync-meta" class="text-[11px] text-slate-500"></div>
         <div id="contest-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         <div id="contest-more-wrap" class="hidden flex justify-center pt-1">
           <button id="btn-contest-more" type="button" class="px-4 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-bold text-slate-700 transition">더 보기 (+20개)</button>
@@ -5632,7 +5630,7 @@
       document.querySelectorAll('.tab-panel').forEach(p => {
         p.classList.toggle('hidden', p.id !== `tab-${state.activeTab}`);
       });
-      document.getElementById('ai-coach-callout')?.classList.toggle('hidden', state.activeTab === 'tracks' || state.activeTab === 'timetable');
+      document.getElementById('ai-coach-callout')?.classList.toggle('hidden', state.activeTab === 'tracks' || state.activeTab === 'timetable' || state.activeTab === 'contests');
       if (state.activeTab === 'graduation') {
         const ov = document.getElementById('grad-view-overview');
         const ovEx = document.getElementById('grad-view-overview-extra');
@@ -7463,7 +7461,6 @@
 
     async function fetchExternalContests(manual = false) {
       const badge = document.getElementById('contest-sync-badge');
-      const meta = document.getElementById('contest-sync-meta');
       try {
         const res = await fetch('./contests.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -7488,14 +7485,13 @@
           badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
           badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><span>로컬 대기</span>`;
         }
-        if (manual && meta) showToast('GitHub Pages 배포 후 contests.json이 자동 생성되면 실시간 표시됩니다.');
+        if (manual) showToast('GitHub Pages 배포 후 contests.json이 자동 생성되면 실시간 표시됩니다.');
       }
       renderContestRadar();
     }
 
     function renderContestRadar() {
       const grid = document.getElementById('contest-cards-grid');
-      const meta = document.getElementById('contest-sync-meta');
       const pill = document.getElementById('contest-dept-pill');
       const moreWrap = document.getElementById('contest-more-wrap');
       const navBadge = document.getElementById('contest-nav-badge');
@@ -7519,7 +7515,6 @@
       });
 
       if (!CONTEST_ITEMS.length) {
-        if (meta) meta.textContent = '';
         if (moreWrap) moreWrap.classList.add('hidden');
         grid.innerHTML = `
           <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-center space-y-1.5 text-xs">
@@ -7549,9 +7544,6 @@
         .sort((a, b) => b._score - a._score || String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')));
 
       const shown = scored.slice(0, contestLimit);
-      if (meta) {
-        meta.textContent = `${contestUpdatedAt ? `최근 수집: ${contestUpdatedAt} · ` : ''}필터 결과 ${scored.length}건 (전체 ${CONTEST_ITEMS.length}건 중)`;
-      }
       if (moreWrap) {
         moreWrap.classList.toggle('hidden', scored.length <= contestLimit);
       }
@@ -7561,27 +7553,31 @@
         return;
       }
 
+      const esc = s => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       grid.innerHTML = shown.map(it => {
         const key = it.url || it.title;
         const saved = bookmarks.has(key);
         const dl = it.deadline ? getDaysLeft(it.deadline) : null;
         const dlText = (dl != null && !isNaN(dl)) ? (dl === 0 ? 'D-Day' : (dl > 0 ? `D-${dl}` : '마감')) : (it.deadline || '상시');
         const dlCls = (dl != null && dl <= 7 && dl >= 0) ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700';
-        const safeUrl = it.url || '#';
+        const rawUrl = String(it.url || '').trim();
+        const safeUrl = /^https?:\/\//i.test(rawUrl) ? esc(rawUrl) : '#';
         return `
           <div class="p-3.5 rounded-2xl border ${saved ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2.5 hover:border-emerald-300 transition">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${it.category || '기타'}</span>
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${it.source || '외부'}</span>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${dlCls}">${dlText}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${esc(it.category || '기타')}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${esc(it.source || '외부')}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${dlCls}">${esc(dlText)}</span>
                 </div>
                 <span class="text-[11px] font-extrabold text-emerald-700">추천도 ${it._score}%</span>
               </div>
-              <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-2">${it.title || '제목 없음'}</h3>
-              <div class="text-[11px] text-slate-500 truncate">${it.organizer || '주최 확인'} · 마감 ${it.deadline || '공고 확인'}</div>
-              <div class="text-[10px] font-semibold text-[#036B3F] bg-emerald-50/70 border border-emerald-100 rounded-lg px-2 py-1">${it._reason}</div>
+              <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-2">${esc(it.title || '제목 없음')}</h3>
+              <div class="text-[11px] text-slate-500 truncate">${esc(it.organizer || '주최 확인')} · 마감 ${esc(it.deadline || '공고 확인')}</div>
+              <div class="text-[10px] font-semibold text-[#036B3F] bg-emerald-50/70 border border-emerald-100 rounded-lg px-2 py-1">${esc(it._reason)}</div>
             </div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
               <button type="button" data-bm-contest="${encodeURIComponent(key)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${saved ? 'bg-amber-200/80 text-amber-900' : 'bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-800'}">
