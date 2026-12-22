@@ -138,20 +138,20 @@
               <select id="second-dept-select" aria-label="제2전공 학과 선택" class="w-full bg-transparent text-xs font-bold ku-text focus:outline-none cursor-pointer truncate"></select>
             </div>
           </div>
-          <div class="pt-0.5 space-y-1.5">
+          <div class="pt-0.5 space-y-1">
             <div class="flex items-center justify-between px-0.5">
               <span class="text-[10px] font-bold text-slate-400">현재 진도</span>
               <span class="text-[9px] text-slate-400">휴학 제외</span>
             </div>
-            <div class="grid grid-cols-2 gap-1">
-              <button data-preset="1" class="preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">1학년</button>
-              <button data-preset="2" class="preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">2학년</button>
-              <button data-preset="3" class="preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">3학년</button>
-              <button data-preset="4" class="preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">4학년</button>
+            <div class="grid grid-cols-4 gap-1">
+              <button data-preset="1" class="preset-btn px-1 py-0.5 rounded-md text-[10px] font-semibold transition border truncate">1학년</button>
+              <button data-preset="2" class="preset-btn px-1 py-0.5 rounded-md text-[10px] font-semibold transition border truncate">2학년</button>
+              <button data-preset="3" class="preset-btn px-1 py-0.5 rounded-md text-[10px] font-semibold transition border truncate">3학년</button>
+              <button data-preset="4" class="preset-btn px-1 py-0.5 rounded-md text-[10px] font-semibold transition border truncate">4학년</button>
             </div>
             <div class="grid grid-cols-2 gap-1" id="sidebar-term-group">
-              <button type="button" data-sterm="1" class="sidebar-term-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">1학기</button>
-              <button type="button" data-sterm="2" class="sidebar-term-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border truncate">2학기</button>
+              <button type="button" data-sterm="1" class="sidebar-term-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold transition border truncate">1학기</button>
+              <button type="button" data-sterm="2" class="sidebar-term-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold transition border truncate">2학기</button>
             </div>
           </div>
         </div>
@@ -5573,15 +5573,15 @@
         const y = Number(btn.dataset.preset);
         btn.textContent = `${y}학년`;
         btn.className = y === state.year
-          ? 'preset-btn px-2 py-1 rounded-md text-[11px] font-bold transition border ku-green text-white border-[#036B3F] truncate'
-          : 'preset-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-[#036B3F] truncate';
+          ? 'preset-btn px-1 py-0.5 rounded-md text-[10px] font-bold transition border ku-green text-white border-[#036B3F] truncate'
+          : 'preset-btn px-1 py-0.5 rounded-md text-[10px] font-semibold transition border bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-[#036B3F] truncate';
       });
       const curTermNum = (state.term === 1 || state.term === 2) ? state.term : (String(activeLiveSemester || '').endsWith('-1') ? 1 : 2);
       document.querySelectorAll('.sidebar-term-btn').forEach(btn => {
         const active = Number(btn.dataset.sterm) === curTermNum;
         btn.className = active
-          ? 'sidebar-term-btn px-2 py-1 rounded-md text-[11px] font-bold transition border bg-emerald-50 text-[#036B3F] border-emerald-300 truncate'
-          : 'sidebar-term-btn px-2 py-1 rounded-md text-[11px] font-semibold transition border bg-white text-slate-500 border-slate-200 hover:border-emerald-300 hover:text-[#036B3F] truncate';
+          ? 'sidebar-term-btn px-1.5 py-0.5 rounded-md text-[10px] font-bold transition border bg-emerald-50 text-[#036B3F] border-emerald-300 truncate'
+          : 'sidebar-term-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold transition border bg-white text-slate-500 border-slate-200 hover:border-emerald-300 hover:text-[#036B3F] truncate';
       });
       const yearDesc = {
         1: freeFlag ? `1학년 ${curTermNum}학기 · ${originLabel} (${dept.name} 진입 예정)` : `1학년 ${curTermNum}학기 · ${dept.name}`,
