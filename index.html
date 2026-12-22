@@ -75,6 +75,7 @@
       <button type="button" data-tab="tracks" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">트랙</button>
       <button type="button" data-tab="timetable" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">AI 시간표</button>
       <button type="button" data-tab="wein" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">위인전</button>
+      <button type="button" data-tab="contests" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">대외활동</button>
       <button type="button" data-tab="compare" class="mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg font-semibold transition">전공비교</button>
     </nav>
   </div>
@@ -211,6 +212,13 @@
                 <span class="truncate">위인전 · 비교과</span>
               </span>
               <span id="wein-count-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100/80 ku-text shrink-0">10</span>
+            </button>
+            <button type="button" data-tab="contests" class="tab-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="trophy" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">대외활동 · 공모전</span>
+              </span>
+              <span id="contest-nav-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100/80 ku-text shrink-0">NEW</span>
             </button>
             <button type="button" data-tab="compare" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left">
               <i data-lucide="scale" class="w-4 h-4 shrink-0"></i>
@@ -1164,7 +1172,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-sm font-extrabold text-slate-900">건국대 위인전 · 교내 공지 · 대외활동 맞춤 레이더</h2>
+              <h2 class="text-sm font-extrabold text-slate-900">건국대 위인전 · 교내 공지 맞춤 레이더</h2>
               <span id="wein-sync-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                 <span>내장 데이터</span>
@@ -1178,7 +1186,6 @@
             <button data-wcat="위인전 비교과" class="wein-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">위인전 비교과</button>
             <button data-wcat="취업·특강" class="wein-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">취업·특강</button>
             <button data-wcat="학사·필수" class="wein-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">학사·필수</button>
-            <button data-wcat="외부 공모전" class="wein-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">외부 공모전</button>
           </div>
         </div>
 
@@ -1200,7 +1207,10 @@
 
         <div id="wein-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
       </div>
+    </section>
 
+    <!-- TAB 4-B: EXTERNAL CONTESTS & ACTIVITIES -->
+    <section id="tab-contests" class="tab-panel hidden space-y-5">
       <!-- External Contest Radar (ContestHub 학과 맞춤형 외부 공모전 추천) -->
       <div id="contest-hub-panel" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -5121,6 +5131,7 @@
       return getDept().name;
     }
     function isFreeMajor() { return getAdmitCohort().isNew2025 && (state.userProfile.origin === 'ku_free' || state.userProfile.origin === 'college_free'); }
+    function isFreeMajorFreshman() { return isFreeMajor() && Number(state.year) === 1; }
 
     function applyDeptAndPreset(deptId, yearNum, silent = false) {
       state.deptId = deptId;
@@ -5455,6 +5466,7 @@
       renderTracksTab();
       renderTimetableTab();
       renderWeinTab(gateInfo);
+      if (typeof renderContestRadar === 'function') renderContestRadar();
       renderCompareTab();
       updateChatContextStatus(creditInfo, gateInfo);
       saveStateToStorage();
@@ -5581,34 +5593,41 @@
       };
       document.getElementById('preset-status-badge').textContent = yearDesc[state.year];
 
+      const canCompare = isFreeMajorFreshman();
       if (state.year !== 1 && state.activeTab === 'freshman') {
         state.activeTab = 'graduation';
       }
+      if (!canCompare && state.activeTab === 'compare') {
+        state.activeTab = 'graduation';
+      }
+      document.querySelectorAll('[data-guide-jump="compare"]').forEach(btn => {
+        btn.classList.toggle('hidden', !canCompare);
+      });
       const subKey = state.activeGradSub || 'overview';
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isFreshmanHidden = btn.dataset.tab === 'freshman' && state.year !== 1;
+        const isHiddenTab = (btn.dataset.tab === 'freshman' && state.year !== 1) || (btn.dataset.tab === 'compare' && !canCompare);
         const isGrad = btn.dataset.tab === 'graduation';
         const isActive = isGrad
           ? (state.activeTab === 'graduation' && (btn.dataset.sub || 'overview') === subKey)
           : (btn.dataset.tab === state.activeTab);
-        const hasBadge = ['wein', 'guide', 'freshman'].includes(btn.dataset.tab);
+        const hasBadge = ['wein', 'contests', 'guide', 'freshman'].includes(btn.dataset.tab);
         btn.className = (hasBadge
           ? 'tab-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs transition text-left '
           : 'tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition text-left ') +
           (isActive
             ? 'bg-emerald-50/90 ku-text font-bold'
             : 'text-slate-600 font-semibold hover:bg-slate-200/60 hover:text-slate-900') +
-          (isFreshmanHidden ? ' hidden' : '');
+          (isHiddenTab ? ' hidden' : '');
       });
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        const isFreshmanHidden = btn.dataset.tab === 'freshman' && state.year !== 1;
+        const isHiddenTab = (btn.dataset.tab === 'freshman' && state.year !== 1) || (btn.dataset.tab === 'compare' && !canCompare);
         const isGrad = btn.dataset.tab === 'graduation';
         const isActive = isGrad
           ? (state.activeTab === 'graduation' && (btn.dataset.sub || 'overview') === subKey)
           : (btn.dataset.tab === state.activeTab);
         btn.className = 'mobile-nav-btn shrink-0 px-2.5 py-1.5 rounded-lg transition ' +
           (isActive ? 'bg-emerald-50 ku-text font-extrabold' : 'text-slate-500 font-semibold hover:bg-slate-100') +
-          (isFreshmanHidden ? ' hidden' : '');
+          (isHiddenTab ? ' hidden' : '');
       });
       document.querySelectorAll('.tab-panel').forEach(p => {
         p.classList.toggle('hidden', p.id !== `tab-${state.activeTab}`);
@@ -5633,7 +5652,8 @@
         'graduation:sim':       ['학사 진단', '8학기 · GPA 시뮬', '8학기 졸업 시뮬레이터 & GPA·장학금 체커'],
         'tracks':               ['설계 · 탐색', '전공트랙 로드맵', '학년별 전공트랙 이수 로드맵'],
         'timetable':            ['설계 · 탐색', 'AI 시간표 빌더', 'AI 자연어 시간표 & 선후수 조합 빌더'],
-        'wein':                 ['설계 · 탐색', '위인전 · 비교과', '위인전 비교과 · 학사 공지 · 대외활동 레이더'],
+        'wein':                 ['설계 · 탐색', '위인전 · 비교과', '위인전 비교과 · 교내 학사 공지 레이더'],
+        'contests':             ['설계 · 탐색', '대외활동 · 공모전', '내 학과 맞춤 외부 공모전 · 대외활동 레이더'],
         'compare':              ['설계 · 탐색', '전공 A vs B 비교', '건국대 전공 커리큘럼 · 졸업요건 비교'],
         'guide':                ['시작하기', '사용 가이드', '건국대 PDF 자동 연동 및 KU-Compass AI 핵심 기능 가이드'],
         'freshman':             ['시작하기', '신입생 가이드', '건국대 1학년 필수 체크리스트 & 학교생활 핵심']
@@ -7478,6 +7498,8 @@
       const meta = document.getElementById('contest-sync-meta');
       const pill = document.getElementById('contest-dept-pill');
       const moreWrap = document.getElementById('contest-more-wrap');
+      const navBadge = document.getElementById('contest-nav-badge');
+      if (navBadge) navBadge.textContent = CONTEST_ITEMS.length > 0 ? String(CONTEST_ITEMS.length) : 'NEW';
       if (!grid) return;
 
       const dept = getDept();
@@ -7502,7 +7524,7 @@
         grid.innerHTML = `
           <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-center space-y-1.5 text-xs">
             <div class="font-extrabold text-slate-800">외부 공모전 데이터 수집 대기 중</div>
-            <p class="text-slate-500 leading-relaxed">GitHub 저장소에 배포한 뒤 <strong>Actions → Update Contests</strong>를 한 번 실행(또는 매일 09:00·18:00 자동 실행)하면<br/>위비티·링커리어·올콘·씽굿·콘테스트코리아·데이콘 공고가 <strong>${dept.name}</strong> 맞춤 순으로 자동 표시됩니다.</p>
+            <p class="text-slate-500 leading-relaxed">GitHub 저장소에 배포한 뒤 <strong>Actions → Update External Contests</strong>를 한 번 실행(또는 매일 09:00·18:00 자동 실행)하면<br/>위비티·링커리어·올콘·씽굿·콘테스트코리아·데이콘 공고가 <strong>${dept.name}</strong> 맞춤 순으로 자동 표시됩니다.</p>
           </div>`;
         return;
       }
@@ -7572,6 +7594,7 @@
     }
 
     function renderWeinTab(gateInfo) {
+      if (state.weinFilter === '외부 공모전') state.weinFilter = 'ALL';
       const dept = getDept();
       document.querySelectorAll('.wein-filter-btn').forEach(btn => {
         const active = btn.dataset.wcat === state.weinFilter;
@@ -7598,10 +7621,7 @@
       }).sort((a, b) => b.matchScore - a.matchScore);
 
       const weinGridEl = document.getElementById('wein-cards-grid');
-      if (weinGridEl) weinGridEl.classList.toggle('hidden', state.weinFilter === '외부 공모전');
-      const contestPanelEl = document.getElementById('contest-hub-panel');
-      if (contestPanelEl) contestPanelEl.classList.toggle('hidden', state.weinFilter !== 'ALL' && state.weinFilter !== '외부 공모전');
-      if (typeof renderContestRadar === 'function') renderContestRadar();
+      if (weinGridEl) weinGridEl.classList.remove('hidden');
       document.getElementById('wein-cards-grid').innerHTML = scored.map(w => {
         const dLeft = getDaysLeft(w.deadline);
         const dText = dLeft === 0 ? 'D-Day' : `D-${dLeft}`;
