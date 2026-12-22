@@ -7562,8 +7562,13 @@
         const dl = it.deadline ? getDaysLeft(it.deadline) : null;
         const dlText = (dl != null && !isNaN(dl)) ? (dl === 0 ? 'D-Day' : (dl > 0 ? `D-${dl}` : '마감')) : (it.deadline || '상시');
         const dlCls = (dl != null && dl <= 7 && dl >= 0) ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700';
-        const rawUrl = String(it.url || '').trim();
-        const safeUrl = /^https?:\/\//i.test(rawUrl) ? esc(rawUrl) : '#';
+        let rawUrl = String(it.url || it.link || '').trim();
+        if (rawUrl.startsWith('//')) rawUrl = 'https:' + rawUrl;
+        else if (/^www\./i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
+        rawUrl = rawUrl.replace(/^(https?:\/\/www\.contestkorea\.com)\/view\.php/i, '$1/sub/view.php');
+        const safeUrl = /^https?:\/\//i.test(rawUrl)
+          ? esc(rawUrl)
+          : `https://search.naver.com/search.naver?query=${encodeURIComponent(it.title || '공모전')}`;
         return `
           <div class="p-3.5 rounded-2xl border ${saved ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2.5 hover:border-emerald-300 transition">
             <div class="space-y-1.5">
