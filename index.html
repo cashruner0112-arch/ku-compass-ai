@@ -1178,6 +1178,7 @@
             <button data-wcat="위인전 비교과" class="wein-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">위인전 비교과</button>
             <button data-wcat="취업·특강" class="wein-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">취업·특강</button>
             <button data-wcat="학사·필수" class="wein-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">학사·필수</button>
+            <button data-wcat="외부 공모전" class="wein-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">외부 공모전</button>
           </div>
         </div>
 
@@ -1198,6 +1199,50 @@
         </div>
 
         <div id="wein-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- External Contest Radar (ContestHub 학과 맞춤형 외부 공모전 추천) -->
+      <div id="contest-hub-panel" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm font-extrabold text-slate-900">학과 맞춤 외부 공모전 레이더</h2>
+              <span id="contest-sync-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span>연동 대기</span>
+              </span>
+              <span id="contest-dept-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ku-soft ku-text"></span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">위비티 · 링커리어 · 올콘 · 씽굿 · 콘테스트코리아 · 데이콘 자동 수집 (매일 09:00 · 18:00)</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-refresh-contests" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-emerald-300 text-[11px] text-slate-700 font-bold transition">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>공모전 새로고침</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="contest-cat-filters">
+            <button type="button" data-ccat="RECOMMENDED" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ku-green text-white transition">내 학과 맞춤 추천</button>
+            <button type="button" data-ccat="ALL" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">전체</button>
+            <button type="button" data-ccat="IT/AI/공학" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">IT/AI/공학</button>
+            <button type="button" data-ccat="창업/스타트업" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">창업/스타트업</button>
+            <button type="button" data-ccat="디자인/예술" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">디자인/예술</button>
+            <button type="button" data-ccat="영상/콘텐츠" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">영상/콘텐츠</button>
+            <button type="button" data-ccat="문학/콘텐츠" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">문학/콘텐츠</button>
+            <button type="button" data-ccat="기획/아이디어" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">기획/아이디어</button>
+            <button type="button" data-ccat="BOOKMARK" class="contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">찜한 공모전</button>
+          </div>
+          <input id="contest-search-input" type="text" placeholder="공모전 제목·주최 검색..." class="w-full sm:w-52 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#036B3F] text-xs" />
+        </div>
+
+        <div id="contest-sync-meta" class="text-[11px] text-slate-500"></div>
+        <div id="contest-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="contest-more-wrap" class="hidden flex justify-center pt-1">
+          <button id="btn-contest-more" type="button" class="px-4 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-bold text-slate-700 transition">더 보기 (+20개)</button>
+        </div>
       </div>
     </section>
 
@@ -7310,6 +7355,222 @@
       document.getElementById('timetable-candidate-list').innerHTML = listHtml + moreBar;
     }
 
+
+    // =========================================================================
+    // CONTESTHUB EXTERNAL CONTEST RADAR (학과 맞춤형 공모전 자동 추천)
+    // =========================================================================
+    let CONTEST_ITEMS = [];
+    let contestLoaded = false;
+    let contestUpdatedAt = '';
+    let contestCatFilter = 'RECOMMENDED';
+    let contestSearchQuery = '';
+    let contestLimit = 20;
+    const CONTEST_BOOKMARK_KEY = 'contesthub_joined_v1';
+
+    function getContestBookmarks() {
+      try { return new Set(JSON.parse(localStorage.getItem(CONTEST_BOOKMARK_KEY) || '[]')); } catch { return new Set(); }
+    }
+    function saveContestBookmarks(setObj) {
+      try { localStorage.setItem(CONTEST_BOOKMARK_KEY, JSON.stringify([...setObj])); } catch {}
+    }
+
+    function getDeptContestProfile(dept) {
+      const name = String(dept?.name || '');
+      const col = String(dept?.college || '');
+      const tag = String(dept?.domainTag || 'custom');
+      const byTag = {
+        eng: { cats: ['IT/AI/공학', '창업/스타트업', '기획/아이디어'], kws: ['공학', '반도체', '전자', '전기', '회로', '임베디드', '로봇', '배터리', '에너지', '전력', 'ai', '인공지능', '드론', '자율주행', 'iot', '캡스톤', '발명', '특허'] },
+        sw: { cats: ['IT/AI/공학', '창업/스타트업', '기획/아이디어'], kws: ['ai', '인공지능', 'sw', '소프트웨어', '데이터', '해커톤', '알고리즘', '개발', '코딩', '앱', '웹', '보안', '클라우드', '게임', 'llm', '머신러닝', '데이콘', 'it'] },
+        bio: { cats: ['IT/AI/공학', '기획/아이디어', '창업/스타트업'], kws: ['바이오', '생명', '헬스', '의료', '식품', '환경', '기후', '그린', '탄소', 'esg', '농업', '스마트팜', '동물', '수의', '건강', '신약', '화학', '소재'] },
+        biz: { cats: ['창업/스타트업', '기획/아이디어', '영상/콘텐츠'], kws: ['창업', '스타트업', '마케팅', '광고', '브랜드', '기획', '비즈니스', '금융', '경제', '회계', '투자', 'ir', '데이터', 'esg', '정책', '아이디어'] },
+        soc: { cats: ['기획/아이디어', '문학/콘텐츠', '영상/콘텐츠'], kws: ['정책', '사회', '공공', '아이디어', '논문', '법', '행정', '외교', '정치', '복지', '지역', '도시', '통계', '미디어', '캠페인', 'esg'] },
+        hum: { cats: ['문학/콘텐츠', '영상/콘텐츠', '디자인/예술'], kws: ['문학', '에세이', '소설', '시나리오', '글', '독후감', '콘텐츠', '영상', '숏폼', '스토리', '문화', '역사', '언어', '번역', '웹툰', '교육'] },
+        custom: { cats: ['기획/아이디어', '창업/스타트업', 'IT/AI/공학'], kws: ['아이디어', '기획', '대학생', '청년', '창업', 'ai', '콘텐츠'] }
+      };
+      const base = byTag[tag] || byTag.custom;
+      const cats = [...base.cats];
+      const kws = [...base.kws];
+
+      // Fine-grained department-specific keyword boosts
+      if (/전기|전자|반도체|물리/.test(name)) kws.push('반도체', '회로', '센서', 'pcb', '전력', '신에너지', '통신', 'rf', '아두이노', 'stm32', 'fpga');
+      if (/컴퓨터|소프트웨어|인공지능|스마트ict|ict|데이터/.test(name)) kws.push('해커톤', '알고리즘', 'llm', '파이썬', '백엔드', '프론트엔드', '클라우드', '보안', '데이터');
+      if (/기계|항공|모빌리티|로봇|신소재|화학공학/.test(name)) kws.push('모빌리티', '기계', '항공', '우주', '드론', '로봇', '소재', '배터리', '3d프린팅', '설계');
+      if (/건축|사회환경/.test(name)) { cats.unshift('디자인/예술'); kws.push('건축', '도시', '공간', '인테리어', '건설', '스마트시티', '조경'); }
+      if (/미디어|문화콘텐츠|영상|영화|연기/.test(name)) { cats.unshift('영상/콘텐츠'); kws.push('영상', '숏폼', '유튜브', '영화', '방송', '웹툰', '스토리', '미디어', '콘텐츠'); }
+      if (/디자인|미술|의상|리빙|커뮤니케이션디자인|산업디자인/.test(name)) { cats.unshift('디자인/예술'); kws.push('디자인', '캐릭터', '일러스트', '브랜드', '포스터', 'ux', 'ui', '패션', '제품'); }
+      if (/경영|경제|무역|기술경영|부동산|응용통계/.test(name)) kws.push('마케팅', '금융', '증권', '창업', 'ir', '데이터분석', '부동산', '무역', '수출', '비즈니스');
+      if (/수의|생명|식품|축산|식량|환경|산림/.test(name)) kws.push('바이오', '반려동물', '동물', '식품', '그린', '환경', '탄소중립', 'esg', '농식품', '헬스케어');
+      if (/교육|사범|일어|영어|중어|철학|사학|국어/.test(name) || /사범/.test(col)) kws.push('교육', '교수법', '수업', '에세이', '글쓰기', '번역', '문학', '스토리');
+
+      return { cats: [...new Set(cats)], kws: [...new Set(kws)], label: name };
+    }
+
+    function scoreContestForUser(item, primaryDept, secondDept) {
+      const hay = `${item.title || ''} ${item.organizer || ''} ${item.category || ''} ${item.target || ''}`.toLowerCase();
+      const cat = String(item.category || '');
+      const evalOne = (d) => {
+        if (!d) return { s: 0, matched: [] };
+        const prof = getDeptContestProfile(d);
+        let s = 48;
+        const matched = [];
+        if (prof.cats[0] === cat) s += 26;
+        else if (prof.cats[1] === cat) s += 18;
+        else if (prof.cats[2] === cat) s += 10;
+        prof.kws.forEach(kw => {
+          if (kw.length >= 2 && hay.includes(kw)) {
+            s += 7;
+            if (!matched.includes(kw) && matched.length < 3) matched.push(kw);
+          }
+        });
+        if (item.source === '데이콘' && (d.domainTag === 'sw' || d.domainTag === 'eng' || /통계|경제|경영/.test(d.name || ''))) s += 10;
+        return { s: Math.min(99, s), matched };
+      };
+      const pRes = evalOne(primaryDept);
+      let bestScore = pRes.s;
+      let reason = pRes.matched.length ? `${primaryDept.name} 관련 (${pRes.matched.join('·')})` : `${primaryDept.name} 선호 분야 (${cat || '기타'})`;
+      if (secondDept && state.majorMode !== 'single') {
+        const sRes = evalOne(secondDept);
+        if (sRes.s > bestScore) {
+          bestScore = sRes.s;
+          reason = sRes.matched.length ? `${secondDept.name}(다전공) 관련 (${sRes.matched.join('·')})` : `${secondDept.name}(다전공) 선호 분야 (${cat || '기타'})`;
+        } else if (sRes.s >= 72) {
+          bestScore = Math.min(99, bestScore + 4);
+          reason = `${primaryDept.name}·${secondDept.name} 공통 추천`;
+        }
+      }
+      return { score: bestScore, reason };
+    }
+
+    async function fetchExternalContests(manual = false) {
+      const badge = document.getElementById('contest-sync-badge');
+      const meta = document.getElementById('contest-sync-meta');
+      try {
+        const res = await fetch('./contests.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const list = Array.isArray(data.contests) ? data.contests : [];
+        CONTEST_ITEMS = list;
+        contestUpdatedAt = data.updated_at || '';
+        contestLoaded = true;
+        if (badge) {
+          if (list.length > 0) {
+            badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>실시간 연동 · ${list.length}건</span>`;
+          } else {
+            badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>수집 대기</span>`;
+          }
+        }
+        if (manual) showToast(list.length ? `외부 공모전 ${list.length}건을 새로 불러왔습니다.` : '아직 수집된 공모전 데이터가 없습니다. GitHub Actions를 실행해 주세요.');
+      } catch (e) {
+        contestLoaded = false;
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><span>로컬 대기</span>`;
+        }
+        if (manual && meta) showToast('GitHub Pages 배포 후 contests.json이 자동 생성되면 실시간 표시됩니다.');
+      }
+      renderContestRadar();
+    }
+
+    function renderContestRadar() {
+      const grid = document.getElementById('contest-cards-grid');
+      const meta = document.getElementById('contest-sync-meta');
+      const pill = document.getElementById('contest-dept-pill');
+      const moreWrap = document.getElementById('contest-more-wrap');
+      if (!grid) return;
+
+      const dept = getDept();
+      const secondDept = (state.majorMode !== 'single' && DEPARTMENTS[state.secondDeptId]) ? DEPARTMENTS[state.secondDeptId] : null;
+      if (pill) {
+        pill.textContent = secondDept ? `${dept.name} + ${secondDept.name} 기준` : `${dept.name} 기준`;
+      }
+
+      document.querySelectorAll('.contest-cat-btn').forEach(btn => {
+        const active = btn.dataset.ccat === contestCatFilter;
+        const isBm = btn.dataset.ccat === 'BOOKMARK';
+        btn.className = active
+          ? 'contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ku-green text-white transition'
+          : (isBm
+            ? 'contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition'
+            : 'contest-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition');
+      });
+
+      if (!CONTEST_ITEMS.length) {
+        if (meta) meta.textContent = '';
+        if (moreWrap) moreWrap.classList.add('hidden');
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-center space-y-1.5 text-xs">
+            <div class="font-extrabold text-slate-800">외부 공모전 데이터 수집 대기 중</div>
+            <p class="text-slate-500 leading-relaxed">GitHub 저장소에 배포한 뒤 <strong>Actions → Update Contests</strong>를 한 번 실행(또는 매일 09:00·18:00 자동 실행)하면<br/>위비티·링커리어·올콘·씽굿·콘테스트코리아·데이콘 공고가 <strong>${dept.name}</strong> 맞춤 순으로 자동 표시됩니다.</p>
+          </div>`;
+        return;
+      }
+
+      const bookmarks = getContestBookmarks();
+      const q = contestSearchQuery.trim().toLowerCase();
+      const scored = CONTEST_ITEMS
+        .filter(it => {
+          if (q) {
+            const hay = `${it.title || ''} ${it.organizer || ''} ${it.category || ''} ${it.source || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (contestCatFilter === 'BOOKMARK') return bookmarks.has(it.url || it.title);
+          if (contestCatFilter !== 'ALL' && contestCatFilter !== 'RECOMMENDED') return it.category === contestCatFilter;
+          return true;
+        })
+        .map(it => {
+          const r = scoreContestForUser(it, dept, secondDept);
+          return { ...it, _score: r.score, _reason: r.reason };
+        })
+        .filter(it => contestCatFilter !== 'RECOMMENDED' || it._score >= 66)
+        .sort((a, b) => b._score - a._score || String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')));
+
+      const shown = scored.slice(0, contestLimit);
+      if (meta) {
+        meta.textContent = `${contestUpdatedAt ? `최근 수집: ${contestUpdatedAt} · ` : ''}필터 결과 ${scored.length}건 (전체 ${CONTEST_ITEMS.length}건 중)`;
+      }
+      if (moreWrap) {
+        moreWrap.classList.toggle('hidden', scored.length <= contestLimit);
+      }
+
+      if (!shown.length) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">조건에 맞는 공모전이 없습니다. '전체' 필터를 눌러 보세요.</div>`;
+        return;
+      }
+
+      grid.innerHTML = shown.map(it => {
+        const key = it.url || it.title;
+        const saved = bookmarks.has(key);
+        const dl = it.deadline ? getDaysLeft(it.deadline) : null;
+        const dlText = (dl != null && !isNaN(dl)) ? (dl === 0 ? 'D-Day' : (dl > 0 ? `D-${dl}` : '마감')) : (it.deadline || '상시');
+        const dlCls = (dl != null && dl <= 7 && dl >= 0) ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700';
+        const safeUrl = it.url || '#';
+        return `
+          <div class="p-3.5 rounded-2xl border ${saved ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2.5 hover:border-emerald-300 transition">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${it.category || '기타'}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${it.source || '외부'}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${dlCls}">${dlText}</span>
+                </div>
+                <span class="text-[11px] font-extrabold text-emerald-700">추천도 ${it._score}%</span>
+              </div>
+              <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-2">${it.title || '제목 없음'}</h3>
+              <div class="text-[11px] text-slate-500 truncate">${it.organizer || '주최 확인'} · 마감 ${it.deadline || '공고 확인'}</div>
+              <div class="text-[10px] font-semibold text-[#036B3F] bg-emerald-50/70 border border-emerald-100 rounded-lg px-2 py-1">${it._reason}</div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <button type="button" data-bm-contest="${encodeURIComponent(key)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${saved ? 'bg-amber-200/80 text-amber-900' : 'bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-800'}">
+                ${saved ? '찜 완료 ★' : '+ 찜하기'}
+              </button>
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold ku-text hover:underline">공고 보기 ↗</a>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
     function renderWeinTab(gateInfo) {
       const dept = getDept();
       document.querySelectorAll('.wein-filter-btn').forEach(btn => {
@@ -7336,6 +7597,11 @@
         return { ...w, matchScore: Math.min(99, score) };
       }).sort((a, b) => b.matchScore - a.matchScore);
 
+      const weinGridEl = document.getElementById('wein-cards-grid');
+      if (weinGridEl) weinGridEl.classList.toggle('hidden', state.weinFilter === '외부 공모전');
+      const contestPanelEl = document.getElementById('contest-hub-panel');
+      if (contestPanelEl) contestPanelEl.classList.toggle('hidden', state.weinFilter !== 'ALL' && state.weinFilter !== '외부 공모전');
+      if (typeof renderContestRadar === 'function') renderContestRadar();
       document.getElementById('wein-cards-grid').innerHTML = scored.map(w => {
         const dLeft = getDaysLeft(w.deadline);
         const dText = dLeft === 0 ? 'D-Day' : `D-${dLeft}`;
@@ -10558,6 +10824,36 @@ ${buildSmartFallbackReply(q)}`
         if (!btn) return;
         state.weinFilter = btn.dataset.wcat; renderAll();
       });
+      document.getElementById('contest-cat-filters')?.addEventListener('click', e => {
+        const btn = e.target.closest('.contest-cat-btn');
+        if (!btn) return;
+        contestCatFilter = btn.dataset.ccat;
+        contestLimit = 20;
+        renderContestRadar();
+      });
+      document.getElementById('contest-search-input')?.addEventListener('input', e => {
+        contestSearchQuery = e.target.value || '';
+        contestLimit = 20;
+        renderContestRadar();
+      });
+      document.getElementById('btn-contest-more')?.addEventListener('click', () => {
+        contestLimit += 20;
+        renderContestRadar();
+      });
+      document.getElementById('btn-refresh-contests')?.addEventListener('click', () => {
+        fetchExternalContests(true);
+      });
+      document.getElementById('contest-cards-grid')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-bm-contest]');
+        if (!btn) return;
+        const key = decodeURIComponent(btn.dataset.bmContest);
+        const bm = getContestBookmarks();
+        if (bm.has(key)) { bm.delete(key); showToast('찜 목록에서 제거했습니다.'); }
+        else { bm.add(key); showToast('관심 공모전에 찜했습니다!'); }
+        saveContestBookmarks(bm);
+        renderContestRadar();
+      });
+      fetchExternalContests(false);
 
       document.getElementById('wein-cards-grid').addEventListener('click', e => {
         const btn = e.target.closest('[data-plan-wein]');
